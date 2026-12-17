@@ -7,7 +7,8 @@ A print-ready beer label studio that turns completed Brewfather batches into a c
 - Connect to Brewfather with a read-only API key and fetch up to 50 completed batches, newest first.
 - Edit the beer name, style, ABV, and completion date; see every change in the live preview.
 - Print over the supplied stitched-label image, with the original black lettering removed for live batch details.
-- Use the label editor without connecting an account.
+- Use the label editor without connecti
+- ng an account.
 
 ## Get started
 
