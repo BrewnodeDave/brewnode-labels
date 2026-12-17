@@ -1,0 +1,56 @@
+# Brewnode Labels
+
+A print-ready beer label studio that turns completed Brewfather batches into a custom Brewnode label.
+
+## Features
+
+- Connect to Brewfather with a read-only API key and fetch up to 50 completed batches, newest first.
+- Edit the beer name, style, ABV, and completion date; see every change in the live preview.
+- Print over the supplied stitched-label image, with the original black lettering removed for live batch details.
+- Use the label editor without connecting an account.
+
+## Get started
+
+Requires Node.js 18 or newer.
+
+```bash
+npm install
+npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000). `npm start` runs the React development server and its local API bridge.
+
+For production, build the React app and run the same-origin server:
+
+```bash
+npm run build
+npm run serve
+```
+
+The production server listens on `127.0.0.1:3001` by default. Set `PORT` to change the port. To make it accessible from your network, set `HOST=0.0.0.0` explicitly.
+
+## Connect Brewfather
+
+1. In Brewfather, open **Settings → API keys** and create a key with the **Batches: Read** (`batches.read`) scope.
+2. Either enter your User ID and API key in the label studio, or copy `.env.example` to `.env` and add them there:
+
+   ```dotenv
+   BREWFATHER_USER_ID=your-brewfather-user-id
+   BREWFATHER_API_KEY=your-read-only-api-key
+   ```
+
+   Restart the server after changing `.env`. When both values are present, the app connects and fetches batches automatically.
+3. Choose a completed batch. Its beer name, recipe style, ABV, and bottling date populate the label. All four fields can be edited without changing your Brewfather batch.
+
+The server reads `.env` locally and uses credentials only to request batches from `api.brewfather.app`; they are not sent to or bundled into the browser. The `.env` file is excluded from Git. Credentials entered in the form are sent to the local server for the request and are not persisted. Use an API key with read-only access.
+
+## Print
+
+Select **Print label** to print only the label. In the print dialog, enable background graphics to include the reference image. Print size is 6 × 2 inches.
+
+## Available scripts
+
+- `npm start` — start the React app and local Brewfather API bridge.
+- `npm run build` — create a production build.
+- `npm run serve` — serve the production build and API bridge.
+- `npm test` — run the React test suite.

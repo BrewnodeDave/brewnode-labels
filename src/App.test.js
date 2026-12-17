@@ -1,0 +1,266 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import App from './App';
+
+test('orders completed batches newest first and maps the selected batch onto the label', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      batches: [
+        {
+          _id: 'batch-1',
+          name: 'Batch',
+          status: 'Completed',
+          bottlingDate: Date.UTC(2026, 0, 9),
+          measuredAbv: 6.4,
+          recipe: {
+            name: 'Midnight Orchard',
+            style: { name: 'Oatmeal Stout' },
+            abv: 6.1,
+            ingredients: {
+              fermentable_additions: [
+                { name: 'Chocolate Malt', type: 'grain', amount: { value: 0.3, unit: 'kg' } },
+                { name: 'Lactose', type: 'sugar', amount: { value: 0.2, unit: 'kg' } },
+              ],
+              hop_additions: [
+                { name: 'Fuggle', amount: { value: 25, unit: 'g' } },
+              ],
+              water_additions: [
+                {
+                  name: 'Grodziskie water',
+                  calcium: { value: 14, unit: 'ppm' },
+                  magnesium: { value: 3, unit: 'ppm' },
+                  chloride: { value: 4, unit: 'ppm' },
+                },
+              ],
+            },
+          },
+        },
+        {
+          _id: 'batch-2',
+          name: 'Cedar Ember',
+          status: 'Completed',
+          bottlingDate: Date.UTC(2026, 1, 3),
+          measuredAbv: 7.1,
+          recipe: {
+            style: { name: 'Robust Porter' },
+            abv: 7,
+            data: {
+              mashFermentables: {
+                malt1: { name: 'Pale Ale Malt', amount: 5.5 },
+                malt2: { name: 'Wheat Malt', amount: 0.5 },
+              },
+            },
+            hops: [{ name: 'Cascade', amount: 20 }],
+            water: {
+              target: {
+                name: 'Hoppy',
+                calcium: 110,
+                magnesium: 18,
+                sodium: 16,
+                chloride: 50,
+                sulfate: 275,
+                bicarbonate: 33,
+              },
+              mashPh: 5.14,
+            },
+          },
+        },
+      ],
+    }),
+  });
+
+  try {
+    render(<App />);
+    await screen.findByPlaceholderText('Your Brewfather user ID');
+    const preview = within(screen.getByRole('region', { name: 'Your label' }));
+    fireEvent.change(screen.getByPlaceholderText('Your Brewfather user ID'), {
+      target: { value: 'user-id' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('Paste your API key'), {
+      target: { value: 'read-only-api-key' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /connect/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Cedar Ember' })).toBeInTheDocument();
+    expect(preview.getByText('Robust Porter')).toBeInTheDocument();
+    expect(preview.getByText('7.1%')).toBeInTheDocument();
+    expect(preview.getByText('3 February 2026')).toBeInTheDocument();
+    expect(preview.queryByText('COMPLETED')).not.toBeInTheDocument();
+    expect(preview.getByText('Pale Ale Malt 5.5 kg')).toBeInTheDocument();
+    expect(preview.getByText('Wheat Malt 0.5 kg')).toBeInTheDocument();
+    expect(preview.getByText('Cascade 20 g')).toBeInTheDocument();
+    expect(preview.getByLabelText('Recipe ingredients')).toBeInTheDocument();
+    expect(preview.getByLabelText('Water chemistry')).toBeInTheDocument();
+    expect(preview.getByText('Hoppy')).toBeInTheDocument();
+    expect(preview.getByText('110')).toBeInTheDocument();
+    expect(preview.getByText('MASH pH 5.14')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        '/api/batches',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({ userId: 'user-id', apiKey: 'read-only-api-key' }),
+        }),
+      );
+    });
+
+    fireEvent.change(screen.getByLabelText('Completed batch'), {
+      target: { value: 'batch-1' },
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Midnight Orchard' })).toBeInTheDocument();
+    expect(preview.getByText('Oatmeal Stout')).toBeInTheDocument();
+    expect(preview.getByText('6.4%')).toBeInTheDocument();
+    expect(preview.getByText('9 January 2026')).toBeInTheDocument();
+    expect(preview.getByText('Chocolate Malt 0.3 kg')).toBeInTheDocument();
+    expect(preview.getByText('Fuggle 25 g')).toBeInTheDocument();
+    expect(preview.queryByText(/Lactose/)).not.toBeInTheDocument();
+    expect(preview.getByText('Grodziskie water')).toBeInTheDocument();
+    expect(preview.getByText('14')).toBeInTheDocument();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('automatically loads batches from server credentials without exposing them', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ credentialsConfigured: true }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        batches: [
+          {
+            _id: 'env-batch',
+            name: 'Batch',
+            status: 'Completed',
+            bottlingDate: Date.UTC(2026, 3, 5),
+            measuredAbv: 5.8,
+            recipe: { name: 'Garden Porter', style: { name: 'Porter' } },
+          },
+        ],
+      }),
+    });
+
+  try {
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Garden Porter' })).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Paste your API key')).not.toBeInTheDocument();
+    expect(screen.getByText(/Loaded from server .env/)).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      2,
+      '/api/batches',
+      expect.objectContaining({ body: '{}' }),
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('keeps the sample label editable and updates its preview', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ credentialsConfigured: false }),
+  });
+
+  try {
+    render(<App />);
+    await screen.findByPlaceholderText('e.g. Golden Hour');
+    const labelPreview = screen.getByRole('region', { name: 'Your label' });
+    fireEvent.change(screen.getByPlaceholderText('e.g. Golden Hour'), {
+      target: { value: 'Autumn Amber' },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Autumn Amber' })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('e.g. West Coast Pilsner'), {
+      target: { value: '' },
+    });
+
+    expect(labelPreview.querySelector('.label-beer-style')).not.toBeInTheDocument();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('wraps and reduces the beer-name size for long names', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ credentialsConfigured: false }),
+  });
+
+  try {
+    render(<App />);
+    const longName = 'An Exceptionally Long Seasonal Celebration Ale';
+    fireEvent.change(await screen.findByPlaceholderText('e.g. Golden Hour'), {
+      target: { value: longName },
+    });
+
+    expect(screen.getByRole('heading', { name: longName })).toHaveClass('label-beer-name-extra-long');
+    expect(document.querySelector('.print-sheet .label-beer-name')).toHaveClass(
+      'label-beer-name-extra-long',
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('opens the browser print dialog for a complete label', async () => {
+  const originalFetch = global.fetch;
+  const print = jest.spyOn(window, 'print').mockImplementation(() => {});
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ credentialsConfigured: false }),
+  });
+
+  try {
+    render(<App />);
+    const printButton = await screen.findByRole('button', { name: /print label/i });
+
+    expect(printButton).toBeEnabled();
+    expect(document.querySelectorAll('.print-sheet .label-artwork')).toHaveLength(3);
+    expect(screen.getByText(/A4.*3 PER PAGE/)).toBeInTheDocument();
+    fireEvent.click(printButton);
+
+    expect(printButton).toBeEnabled();
+    fireEvent.click(printButton);
+
+    expect(print).toHaveBeenCalledTimes(2);
+  } finally {
+    print.mockRestore();
+    global.fetch = originalFetch;
+  }
+});
+
+test('allows printing when label details are incomplete', async () => {
+  const originalFetch = global.fetch;
+  const print = jest.spyOn(window, 'print').mockImplementation(() => {});
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ credentialsConfigured: false }),
+  });
+
+  try {
+    render(<App />);
+    const printButton = await screen.findByRole('button', { name: /print label/i });
+    fireEvent.change(screen.getByPlaceholderText('e.g. Golden Hour'), {
+      target: { value: '' },
+    });
+
+    expect(printButton).toBeEnabled();
+    fireEvent.click(printButton);
+
+    expect(print).toHaveBeenCalledTimes(1);
+  } finally {
+    print.mockRestore();
+    global.fetch = originalFetch;
+  }
+});
