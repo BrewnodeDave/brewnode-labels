@@ -152,7 +152,7 @@ test('automatically loads batches from server credentials without exposing them'
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Garden Porter' })).toBeInTheDocument();
     expect(screen.queryByPlaceholderText('Paste your API key')).not.toBeInTheDocument();
-    expect(screen.getByText(/Loaded from server .env/)).toBeInTheDocument();
+    expect(screen.getByText(/Loaded from server configuration/)).toBeInTheDocument();
     expect(global.fetch).toHaveBeenNthCalledWith(
       2,
       '/api/batches',

@@ -467,7 +467,7 @@ function App() {
                 </p>
               ) : checkingConfiguration ? (
                 <p className="connection-description">
-                  Checking for Brewfather credentials in the server&apos;s .env file…
+                  Checking for server-side Brewfather credentials…
                 </p>
               ) : (
                 <p className="connection-description">
@@ -561,8 +561,8 @@ function App() {
                 <ShieldCheck size={13} />
                 <span>
                   {usingEnvironmentCredentials
-                    ? 'Loaded from server .env — your credentials never reach the browser.'
-                    : 'Credentials are sent to the local server and never stored.'}
+                    ? 'Loaded from server configuration — your credentials never reach the browser.'
+                    : 'Credentials are sent securely to the server and never stored.'}
                 </span>
                 {!connected && (
                   <>

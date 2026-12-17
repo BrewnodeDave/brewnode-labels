@@ -30,6 +30,12 @@ npm run serve
 
 The production server listens on `127.0.0.1:3001` by default. Set `PORT` to change the port. To make it accessible from your network, set `HOST=0.0.0.0` explicitly.
 
+## Deploy to Netlify
+
+The Netlify configuration builds the static app and publishes the two Netlify Functions used by the Brewfather connection. Connect this repository to Netlify and deploy with the default build settings from `netlify.toml`.
+
+On Netlify, enter your Brewfather User ID and read-only API key in the app each session. The functions do not read credentials from Netlify environment variables or persist credentials; they forward the submitted values to Brewfather over HTTPS. Do not add your Brewfather API key as a Netlify environment variable.
+
 ## Connect Brewfather
 
 1. In Brewfather, open **Settings → API keys** and create a key with the **Batches: Read** (`batches.read`) scope.
