@@ -1,0 +1,19 @@
+[build]
+command = "npm run build"
+publish = "build"
+functions = "netlify/functions"
+
+[build.environment]
+NODE_VERSION = "20"
+
+[[redirects]]
+from = "/api/config"
+to = "/.netlify/functions/config"
+status = 200
+force = true
+
+[[redirects]]
+from = "/api/batches"
+to = "/.netlify/functions/batches"
+status = 200
+force = true
