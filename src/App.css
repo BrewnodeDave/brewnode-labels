@@ -804,10 +804,10 @@
   margin: 0;
   max-width: 82%;
   position: absolute;
-  text-shadow: 0 2px 0 rgba(20, 48, 16, 0.58), 0 -1px 0 rgba(255, 238, 178, 0.35);
   top: 61%;
   transform: translate(-50%, -50%) scaleX(0.62);
   text-transform: uppercase;
+  -webkit-text-stroke: 0.03em currentColor;
   overflow-wrap: anywhere;
   white-space: normal;
   width: 82%;
