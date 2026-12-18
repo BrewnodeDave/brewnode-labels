@@ -165,6 +165,56 @@ function getWaterChemistry(recipe) {
   };
 }
 
+function getGravityValue(...candidates) {
+  for (const candidate of candidates) {
+    const value = candidate && typeof candidate === 'object' ? candidate.value : candidate;
+    if (value === undefined || value === null || value === '') continue;
+
+    const gravity = Number(value);
+    if (Number.isFinite(gravity) && gravity > 0) {
+      return gravity.toLocaleString('en-GB', {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 4,
+      });
+    }
+  }
+
+  return '';
+}
+
+function getGravity(batch, recipe) {
+  const og = getGravityValue(
+    batch.measuredOg,
+    batch.measuredOG,
+    recipe.measuredOg,
+    recipe.measuredOG,
+    batch.og,
+    recipe.og,
+    batch.originalGravity,
+    batch.original_gravity,
+    recipe.originalGravity,
+    recipe.original_gravity,
+    recipe.data?.originalGravity,
+    recipe.data?.original_gravity,
+  );
+  const fg = getGravityValue(
+    batch.measuredFg,
+    batch.measuredFG,
+    recipe.measuredFg,
+    recipe.measuredFG,
+    batch.fg,
+    recipe.fg,
+    batch.finalGravity,
+    batch.final_gravity,
+    recipe.finalGravity,
+    recipe.final_gravity,
+    recipe.data?.finalGravity,
+    recipe.data?.final_gravity,
+  );
+
+  return og || fg ? { og, fg } : null;
+}
+
 function getBatchLabel(batch) {
   const recipe = batch.recipe || {};
   const style = recipe.style;
@@ -180,6 +230,7 @@ function getBatchLabel(batch) {
     recipe.ingredients?.hop_additions,
   );
   const waterChemistry = getWaterChemistry(recipe);
+  const gravity = getGravity(batch, recipe);
 
   return {
     name: getBatchName(batch),
@@ -191,12 +242,14 @@ function getBatchLabel(batch) {
     malts: getIngredientDetails(malts, 'kg', true),
     hops: getIngredientDetails(hops, 'g'),
     waterChemistry,
+    gravity,
   };
 }
 
 function LabelArtwork({ label }) {
   const hasIngredients = label.malts?.length > 0 || label.hops?.length > 0;
-  const hasPanels = hasIngredients || label.waterChemistry;
+  const hasGravity = Boolean(label.gravity?.og || label.gravity?.fg);
+  const hasPanels = hasIngredients || label.waterChemistry || hasGravity;
   const beerName = label.name || 'Your beer name';
   const beerNameLength = beerName.trim().length;
   const beerNameLengthClass = beerNameLength > 38
@@ -234,13 +287,20 @@ function LabelArtwork({ label }) {
             )}
           </aside>
         )}
-        {label.waterChemistry && (
-          <aside className="label-water-panel" aria-label="Water chemistry">
-            <strong className="label-water-heading">WATER PROFILE</strong>
-            {label.waterChemistry.name && (
+        {(label.waterChemistry || hasGravity) && (
+          <aside
+            className="label-water-panel"
+            aria-label={label.waterChemistry
+              ? `Water chemistry${hasGravity ? ' and gravity' : ''}`
+              : 'Gravity'}
+          >
+            <strong className="label-water-heading">
+              {label.waterChemistry ? 'WATER PROFILE' : 'GRAVITY'}
+            </strong>
+            {label.waterChemistry?.name && (
               <span className="label-water-name">{label.waterChemistry.name}</span>
             )}
-            {label.waterChemistry.ions.length > 0 && (
+            {label.waterChemistry?.ions.length > 0 && (
               <div className="label-water-ions">
                 {label.waterChemistry.ions.map(({ symbol, value }) => (
                   <div key={symbol}><span>{symbol}</span><strong>{value}</strong></div>
@@ -248,8 +308,18 @@ function LabelArtwork({ label }) {
                 <span className="label-water-unit">ppm</span>
               </div>
             )}
-            {label.waterChemistry.mashPh && (
+            {label.waterChemistry?.mashPh && (
               <span className="label-water-ph">MASH pH {label.waterChemistry.mashPh}</span>
+            )}
+            {hasGravity && (
+              <div className="label-water-gravity">
+                {label.gravity.og && (
+                  <div><span>OG</span><strong>{label.gravity.og}</strong></div>
+                )}
+                {label.gravity.fg && (
+                  <div><span>FG</span><strong>{label.gravity.fg}</strong></div>
+                )}
+              </div>
             )}
           </aside>
         )}

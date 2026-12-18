@@ -17,6 +17,8 @@ test('orders completed batches newest first and maps the selected batch onto the
             name: 'Midnight Orchard',
             style: { name: 'Oatmeal Stout' },
             abv: 6.1,
+            original_gravity: { unit: 'sg', value: 1.0485 },
+            final_gravity: { unit: 'sg', value: 1.007 },
             ingredients: {
               fermentable_additions: [
                 { name: 'Chocolate Malt', type: 'grain', amount: { value: 0.3, unit: 'kg' } },
@@ -42,8 +44,12 @@ test('orders completed batches newest first and maps the selected batch onto the
           status: 'Completed',
           bottlingDate: Date.UTC(2026, 1, 3),
           measuredAbv: 7.1,
+          measuredOg: 1.066,
+          measuredFg: 1.014,
           recipe: {
             style: { name: 'Robust Porter' },
+            og: 1.064,
+            fg: 1.012,
             abv: 7,
             data: {
               mashFermentables: {
@@ -91,10 +97,12 @@ test('orders completed batches newest first and maps the selected batch onto the
     expect(preview.getByText('Wheat Malt 0.5 kg')).toBeInTheDocument();
     expect(preview.getByText('Cascade 20 g')).toBeInTheDocument();
     expect(preview.getByLabelText('Recipe ingredients')).toBeInTheDocument();
-    expect(preview.getByLabelText('Water chemistry')).toBeInTheDocument();
+    expect(preview.getByLabelText('Water chemistry and gravity')).toBeInTheDocument();
     expect(preview.getByText('Hoppy')).toBeInTheDocument();
     expect(preview.getByText('110')).toBeInTheDocument();
     expect(preview.getByText('MASH pH 5.14')).toBeInTheDocument();
+    expect(preview.getByText('1.066')).toBeInTheDocument();
+    expect(preview.getByText('1.014')).toBeInTheDocument();
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
@@ -116,6 +124,8 @@ test('orders completed batches newest first and maps the selected batch onto the
     expect(preview.getByText('9 January 2026')).toBeInTheDocument();
     expect(preview.getByText('Chocolate Malt 0.3 kg')).toBeInTheDocument();
     expect(preview.getByText('Fuggle 25 g')).toBeInTheDocument();
+    expect(preview.getByText('1.0485')).toBeInTheDocument();
+    expect(preview.getByText('1.007')).toBeInTheDocument();
     expect(preview.queryByText(/Lactose/)).not.toBeInTheDocument();
     expect(preview.getByText('Grodziskie water')).toBeInTheDocument();
     expect(preview.getByText('14')).toBeInTheDocument();
@@ -261,6 +271,49 @@ test('allows printing when label details are incomplete', async () => {
     expect(print).toHaveBeenCalledTimes(1);
   } finally {
     print.mockRestore();
+    global.fetch = originalFetch;
+  }
+});
+
+test('shows OG and FG in the right panel when water chemistry is unavailable', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ credentialsConfigured: false }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        batches: [
+          {
+            _id: 'gravity-batch',
+            name: 'Gravity Test',
+            status: 'Completed',
+            measuredOg: 1.052,
+            measuredFg: 1.012,
+            recipe: { style: { name: 'Pale Ale' } },
+          },
+        ],
+      }),
+    });
+
+  try {
+    render(<App />);
+    fireEvent.change(await screen.findByPlaceholderText('Your Brewfather user ID'), {
+      target: { value: 'user-id' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('Paste your API key'), {
+      target: { value: 'read-only-api-key' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /connect/i }));
+
+    const preview = within(screen.getByRole('region', { name: 'Your label' }));
+    expect(await preview.findByLabelText('Gravity')).toBeInTheDocument();
+    expect(preview.getByText('1.052')).toBeInTheDocument();
+    expect(preview.getByText('1.012')).toBeInTheDocument();
+  } finally {
     global.fetch = originalFetch;
   }
 });
