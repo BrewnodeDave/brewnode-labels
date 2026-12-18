@@ -19,8 +19,8 @@
 
 .topbar {
   align-items: center;
-  background: rgba(252, 251, 247, 0.88);
-  border-bottom: 1px solid #eeece4;
+  background: var(--brand-yellow);
+  border-bottom: 1px solid #d5b700;
   display: flex;
   height: 57px;
   justify-content: space-between;
@@ -36,17 +36,34 @@
 }
 
 .breadcrumb strong {
-  color: #45483e;
+  color: var(--brand-charcoal);
   font-weight: 600;
 }
 
+.site-brand {
+  color: var(--brand-charcoal);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.25px;
+  text-decoration: none;
+}
+
+.site-brand:hover {
+  color: var(--brand-green-dark);
+}
+
+.site-brand-domain {
+  color: var(--brand-green-dark);
+  font-weight: 500;
+}
+
 .breadcrumb-slash {
-  color: #d3d0c8;
+  color: rgba(40, 40, 40, 0.45);
 }
 
 .help-link {
   align-items: center;
-  color: #73776d;
+  color: var(--brand-charcoal);
   display: flex;
   font-size: 11px;
   gap: 6px;
@@ -54,7 +71,7 @@
 }
 
 .help-link:hover {
-  color: #376243;
+  color: var(--brand-green-dark);
 }
 
 .page-content {
@@ -72,7 +89,7 @@
 
 .eyebrow {
   align-items: center;
-  color: #72786a;
+  color: var(--brand-green-dark);
   display: flex;
   font-size: 9px;
   gap: 8px;
@@ -81,13 +98,13 @@
 }
 
 .eyebrow-line {
-  background: #b39320;
+  background: var(--brand-green);
   height: 1px;
   width: 17px;
 }
 
 .page-heading h1 {
-  color: #272a22;
+  color: var(--brand-charcoal);
   font-family: var(--font-display);
   font-size: clamp(38px, 4vw, 49px);
   font-weight: 600;
@@ -96,7 +113,7 @@
 }
 
 .page-heading h1 > span {
-  color: #64734b;
+  color: var(--brand-green);
   font-style: italic;
   font-weight: 500;
 }
@@ -148,12 +165,12 @@
 }
 
 .button-dark {
-  background: #282d25;
-  color: #fff;
+  background: var(--brand-yellow);
+  color: var(--brand-charcoal);
 }
 
 .button-dark:hover {
-  background: #394536;
+  background: #dfbe00;
 }
 
 .button-quiet {
@@ -164,12 +181,28 @@
 
 .button-quiet:hover,
 .button-outline:hover {
-  background: #f4f3ec;
-  border-color: #d2d3c6;
+  background: var(--brand-yellow-soft);
+  border-color: #e1c42a;
 }
 
 .background-upload-button {
   cursor: pointer;
+}
+
+.preview-background-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  justify-content: space-between;
+  margin-top: 13px;
+}
+
+.preview-background-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .background-upload-help {
@@ -179,6 +212,10 @@
   margin: 0;
   max-width: 360px;
   text-align: right;
+}
+
+.background-upload-error {
+  flex-basis: 100%;
 }
 
 .connection-card {
@@ -195,9 +232,9 @@
 
 .connection-icon {
   align-items: center;
-  background: #f1f1e7;
+  background: var(--brand-yellow-soft);
   border-radius: 6px;
-  color: #536946;
+  color: var(--brand-green-dark);
   display: flex;
   flex: 0 0 auto;
   height: 35px;
@@ -207,8 +244,8 @@
 }
 
 .connection-card-connected .connection-icon {
-  background: #edf4e9;
-  color: #548148;
+  background: var(--brand-green-soft);
+  color: var(--brand-green);
 }
 
 .connection-body {
@@ -224,7 +261,7 @@
 }
 
 .connection-title-line h2 {
-  color: #34372d;
+  color: var(--brand-charcoal);
   font-size: 13px;
   font-weight: 650;
 }
@@ -247,11 +284,11 @@
 }
 
 .connection-status.status-connected {
-  color: #557950;
+  color: var(--brand-green-dark);
 }
 
 .connection-status.status-connected > span {
-  background: #73a263;
+  background: var(--brand-green);
 }
 
 .connection-description {
@@ -262,9 +299,9 @@
 }
 
 .premium-requirement {
-  background: #f4f4eb;
-  border-left: 2px solid #a7ad82;
-  color: #555943;
+  background: var(--brand-yellow-soft);
+  border-left: 2px solid var(--brand-green);
+  color: var(--brand-charcoal);
   font-size: 10px;
   line-height: 1.5;
   margin: -6px 0 13px;
@@ -329,8 +366,8 @@
 .editor-field > input:focus,
 .input-suffix-wrap:focus-within,
 .select-wrap select:focus {
-  border-color: #80956e;
-  box-shadow: 0 0 0 2px rgba(101, 128, 84, 0.11);
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 2px rgba(23, 131, 46, 0.12);
 }
 
 .password-wrap {
@@ -357,16 +394,16 @@
 }
 
 .password-toggle:hover {
-  color: #3e6042;
+  color: var(--brand-green-dark);
 }
 
 .button-green {
-  background: #52694a;
+  background: var(--brand-green);
   color: #fff;
 }
 
 .button-green:hover {
-  background: #40563b;
+  background: var(--brand-green-dark);
 }
 
 .connect-button {
@@ -461,12 +498,12 @@
 }
 
 .privacy-note > svg {
-  color: #6f8b61;
+  color: var(--brand-green);
 }
 
 .privacy-note a {
   align-items: center;
-  color: #637658;
+  color: var(--brand-green-dark);
   display: inline-flex;
   gap: 3px;
   text-decoration: none;
@@ -521,7 +558,7 @@
 }
 
 .section-index {
-  color: #849077;
+  color: var(--brand-green-dark);
   display: block;
   font-size: 8px;
   letter-spacing: 1px;
@@ -538,9 +575,9 @@
 
 .live-tag {
   align-items: center;
-  border: 1px solid #e8ebdf;
+  border: 1px solid #d9e8d2;
   border-radius: 3px;
-  color: #71805d;
+  color: var(--brand-green-dark);
   display: inline-flex;
   font-size: 7px;
   font-weight: 700;
@@ -550,7 +587,7 @@
 }
 
 .live-tag > span {
-  background: #87a76a;
+  background: var(--brand-green);
   border-radius: 50%;
   height: 5px;
   width: 5px;
@@ -604,7 +641,7 @@
 }
 
 .required-mark {
-  color: #a78417;
+  color: var(--brand-green-dark);
 }
 
 .input-suffix-wrap {
@@ -614,8 +651,8 @@
 }
 
 .input-suffix-wrap:focus-within {
-  border-color: #80956e;
-  box-shadow: 0 0 0 2px rgba(101, 128, 84, 0.11);
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 2px rgba(23, 131, 46, 0.12);
 }
 
 .input-suffix-wrap input {
@@ -663,9 +700,9 @@
 
 .label-stage {
   background:
-    radial-gradient(ellipse at 50% 43%, rgba(255, 252, 223, 0.75) 0%, rgba(255, 252, 223, 0) 69%),
-    #f6f5ee;
-  border: 1px solid #efeee6;
+    radial-gradient(ellipse at 50% 43%, rgba(255, 246, 189, 0.75) 0%, rgba(255, 246, 189, 0) 69%),
+    #fffbea;
+  border: 1px solid #eee2a4;
   border-radius: 5px;
   margin-top: 17px;
   padding: 20px 16px 13px;
@@ -1001,7 +1038,7 @@
 }
 
 .caption-dot {
-  background: #94a77b;
+  background: var(--brand-green);
   border-radius: 50%;
   height: 5px;
   width: 5px;

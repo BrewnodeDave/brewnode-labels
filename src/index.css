@@ -1,4 +1,10 @@
 :root {
+  --brand-charcoal: #282828;
+  --brand-green: #17832e;
+  --brand-green-dark: #106b25;
+  --brand-green-soft: #edf4e5;
+  --brand-yellow: #f4d000;
+  --brand-yellow-soft: #fff6bd;
   --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: Georgia, 'Times New Roman', serif;
   color-scheme: light;
@@ -16,8 +22,8 @@ html {
 }
 
 body {
-  background: #faf9f5;
-  color: #30332a;
+  background: #fffdf2;
+  color: var(--brand-charcoal);
   font-family: var(--font-body);
   font-size: 13px;
   margin: 0;
@@ -36,11 +42,11 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid #718a5c;
+  outline: 2px solid var(--brand-green);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #e7d980;
-  color: #2b3024;
+  background: var(--brand-yellow);
+  color: var(--brand-charcoal);
 }

@@ -78,6 +78,11 @@ test('orders completed batches newest first and maps the selected batch onto the
 
   try {
     render(<App />);
+    expect(screen.getByRole('heading', { name: 'Brewlabel' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /brewnode\.co\.uk/i })).toHaveAttribute(
+      'href',
+      'https://brewnode.co.uk/',
+    );
     await screen.findByPlaceholderText('Your Brewfather user ID');
     expect(screen.getByText(/Brewfather Premium account is required/i)).toBeInTheDocument();
     const preview = within(screen.getByRole('region', { name: 'Your label' }));
@@ -333,8 +338,12 @@ test('uses an uploaded image at the same size for preview and printed labels', a
 
   try {
     render(<App />);
-    expect(screen.getByText(/2250 × 750 px for sharp printing/)).toBeInTheDocument();
+    const previewRegion = within(screen.getByRole('region', { name: 'Your label' }));
+    expect(previewRegion.getByText(/2250 × 750 px for sharp printing/)).toBeInTheDocument();
     const uploadInput = await screen.findByLabelText('Upload background image');
+    expect(previewRegion.getByLabelText('Upload background image')).toBeInTheDocument();
+    expect(previewRegion.getByRole('button', { name: 'Reset label' })).toBeInTheDocument();
+    expect(previewRegion.getByRole('button', { name: 'Print label' })).toBeInTheDocument();
     fireEvent.change(uploadInput, {
       target: { files: [new File(['image'], 'custom.png', { type: 'image/png' })] },
     });

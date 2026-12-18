@@ -517,7 +517,17 @@ function App() {
     <div className="app-shell">
       <main className="main-area" id="studio">
         <header className="topbar">
-          <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>Label studio</strong></div>
+          <div className="breadcrumb">
+            <a
+              className="site-brand"
+              href="https://brewnode.co.uk/"
+              aria-label="brewnode.co.uk"
+            >
+              <span>brewnode</span><span className="site-brand-domain">.co.uk</span>
+            </a>
+            <span className="breadcrumb-slash">/</span>
+            <strong>Brewlabel</strong>
+          </div>
           <a
             className="help-link"
             href="https://docs.brewfather.app/api"
@@ -532,52 +542,10 @@ function App() {
           <div className="page-heading">
             <div>
               <div className="eyebrow"><span className="eyebrow-line" /> YOUR BREW, YOUR BRAND</div>
-              <h1>Label <span>studio</span></h1>
+              <h1 aria-label="Brewlabel">Brew<span>label</span></h1>
               <p className="page-subtitle">Turn your latest batch into something worth keeping.</p>
             </div>
-            <div className="heading-tools">
-              <div className="heading-actions">
-                <button type="button" className="button button-quiet" onClick={resetLabel}>
-                  <RotateCcw size={15} /> Reset
-                </button>
-                <label className="button button-quiet background-upload-button">
-                  <Upload size={15} />
-                  {backgroundImage ? 'Change background' : 'Upload background'}
-                  <input
-                    ref={backgroundInputRef}
-                    className="sr-only"
-                    type="file"
-                    accept="image/*"
-                    aria-label="Upload background image"
-                    onChange={updateBackgroundImage}
-                  />
-                </label>
-                {backgroundImage && (
-                  <button
-                    type="button"
-                    className="button button-quiet"
-                    onClick={resetBackgroundImage}
-                  >
-                    Original background
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="button button-dark"
-                  onClick={() => window.print()}
-                  title="Print the current label"
-                >
-                  <Printer size={16} /> Print label
-                </button>
-              </div>
-              <p className="background-upload-help">
-                Best fit: 3:1 landscape (2250 × 750 px for sharp printing). Images are stretched to fill.
-              </p>
-            </div>
           </div>
-          {backgroundError && (
-            <p className="form-message form-error" role="alert">{backgroundError}</p>
-          )}
 
           <section className={`connection-card${connected ? ' connection-card-connected' : ''}`} id="brewfather">
             <div className="connection-icon">
@@ -783,6 +751,54 @@ function App() {
                   <h2 id="preview-title">Your label</h2>
                 </div>
                 <span className="preview-format">A4 <span>·</span> 3 PER PAGE <span>·</span> 7.5 × 2.5 IN</span>
+              </div>
+              <div className="preview-background-controls">
+                <div className="preview-background-actions">
+                  <label className="button button-quiet background-upload-button">
+                    <Upload size={15} />
+                    {backgroundImage ? 'Change background' : 'Upload background'}
+                    <input
+                      ref={backgroundInputRef}
+                      className="sr-only"
+                      type="file"
+                      accept="image/*"
+                      aria-label="Upload background image"
+                      onChange={updateBackgroundImage}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="button button-quiet"
+                    onClick={resetLabel}
+                  >
+                    <RotateCcw size={15} /> Reset label
+                  </button>
+                  {backgroundImage && (
+                    <button
+                      type="button"
+                      className="button button-quiet"
+                      onClick={resetBackgroundImage}
+                    >
+                      Original background
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="button button-dark"
+                    onClick={() => window.print()}
+                    title="Print the current label"
+                  >
+                    <Printer size={16} /> Print label
+                  </button>
+                </div>
+                <p className="background-upload-help">
+                  Best fit: 3:1 landscape (2250 × 750 px for sharp printing). Images are stretched to fill.
+                </p>
+                {backgroundError && (
+                  <p className="form-message form-error background-upload-error" role="alert">
+                    {backgroundError}
+                  </p>
+                )}
               </div>
 
               <div className="label-stage">

@@ -1,6 +1,6 @@
-# Brewnode Labels
+# Brewlabel by Brewnode
 
-A print-ready beer label studio that turns completed Brewfather batches into a custom Brewnode label.
+A print-ready beer label maker that turns completed Brewfather batches into a custom Brewnode label.
 
 ## Features
 
@@ -40,7 +40,7 @@ On Netlify, enter your Brewfather User ID and read-only API key in the app each 
 Connecting to Brewfather and importing batches requires a Brewfather Premium account. Without Premium, you can still use the label editor manually, but batch import will not work.
 
 1. In Brewfather, open **Settings → API keys** and create a key with the **Batches: Read** (`batches.read`) scope.
-2. Either enter your User ID and API key in the label studio, or copy `.env.example` to `.env` and add them there:
+2. Either enter your User ID and API key in Brewlabel, or copy `.env.example` to `.env` and add them there:
 
    ```dotenv
    BREWFATHER_USER_ID=your-brewfather-user-id
