@@ -86,8 +86,9 @@ test('orders completed batches newest first and maps the selected batch onto the
       'https://brewnode.co.uk/',
     );
     await screen.findByPlaceholderText('Your Brewfather user ID');
-    expect(screen.getByText(/Brewfather Premium account is required/i)).toBeInTheDocument();
     const preview = within(screen.getByRole('region', { name: 'Your label' }));
+    expect(preview.queryByText('BREWNODE')).not.toBeInTheDocument();
+    expect(screen.getByText(/Brewfather Premium account is required/i)).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText('Your Brewfather user ID'), {
       target: { value: 'user-id' },
     });

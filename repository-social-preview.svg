@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123b29"/>
+      <stop offset="1" stop-color="#20583a"/>
+    </linearGradient>
+    <linearGradient id="label" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe257"/>
+      <stop offset="0.55" stop-color="#f4d000"/>
+      <stop offset="1" stop-color="#e8bd08"/>
+    </linearGradient>
+    <pattern id="grain" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 24 24 0M-6 6 6-6M18 30 30 18" stroke="#fff6bd" stroke-opacity=".06" stroke-width="1"/>
+    </pattern>
+    <filter id="label-shadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#071d12" flood-opacity=".38"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#background)"/>
+  <rect width="1280" height="640" fill="url(#grain)"/>
+  <circle cx="1176" cy="48" r="220" fill="#f4d000" opacity=".07"/>
+  <circle cx="1200" cy="70" r="145" fill="none" stroke="#fff6bd" stroke-opacity=".12" stroke-width="1"/>
+  <path d="M0 520C190 430 285 625 488 530" fill="none" stroke="#9ccb6d" stroke-opacity=".12" stroke-width="2"/>
+
+  <g transform="translate(72 60)">
+    <path d="M20 0 39 11v22L20 44 1 33V11Z" fill="none" stroke="#f4d000" stroke-width="3"/>
+    <path d="m11 29 9-17 9 17M15 22h10" fill="none" stroke="#fff6bd" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+    <text x="54" y="21" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" letter-spacing="2">BREWNODE</text>
+    <text x="54" y="40" fill="#d5e3c9" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" letter-spacing="1.2">.CO.UK</text>
+  </g>
+
+  <g transform="translate(72 190)">
+    <text x="0" y="58" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="800" letter-spacing="-3">Brew</text>
+    <text x="184" y="58" fill="#f4d000" font-family="Arial, Helvetica, sans-serif" font-size="76" font-style="italic" font-weight="800" letter-spacing="-3">label</text>
+    <text x="2" y="116" fill="#edf2e8" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="400">
+      <tspan x="2" dy="0">Turn completed Brewfather batches</tspan>
+      <tspan x="2" dy="34">into labels worth keeping.</tspan>
+    </text>
+
+    <rect x="0" y="199" width="280" height="43" rx="21.5" fill="#f4d000"/>
+    <circle cx="24" cy="220.5" r="5" fill="#17832e"/>
+    <text x="40" y="225" fill="#253126" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" letter-spacing="1.2">DESIGN  ·  PREVIEW  ·  PRINT</text>
+    <text x="2" y="292" fill="#d1dfc8" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" letter-spacing="1.1">MADE FOR YOUR NEXT GREAT POUR</text>
+  </g>
+
+  <g filter="url(#label-shadow)">
+    <rect x="510" y="180" width="710" height="237" rx="9" fill="url(#label)"/>
+    <rect x="522" y="192" width="686" height="213" rx="5" fill="url(#grain)" opacity=".75"/>
+    <rect x="524" y="194" width="682" height="209" rx="4" fill="none" stroke="#fff2a1" stroke-width="2" stroke-dasharray="2 7"/>
+
+    <rect x="524" y="208" width="161" height="180" rx="4" fill="#28753a"/>
+    <rect x="1050" y="208" width="156" height="180" rx="4" fill="#28753a"/>
+    <rect x="529" y="213" width="151" height="170" rx="2" fill="none" stroke="#c5dfa8" stroke-opacity=".6"/>
+    <rect x="1055" y="213" width="146" height="170" rx="2" fill="none" stroke="#c5dfa8" stroke-opacity=".6"/>
+
+    <text x="543" y="237" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800" letter-spacing="1.5">HOPS</text>
+    <text x="543" y="261" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600">Citra</text>
+    <text x="543" y="282" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600">Mosaic</text>
+    <path d="M543 296h112" stroke="#c5dfa8" stroke-opacity=".55"/>
+    <text x="543" y="319" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800" letter-spacing="1.5">MALTS</text>
+    <text x="543" y="343" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600">Pale Ale</text>
+    <text x="543" y="362" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600">Wheat</text>
+
+    <text x="1128" y="237" text-anchor="middle" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800" letter-spacing="1.5">YEAST</text>
+    <text x="1128" y="261" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600">US-05</text>
+    <path d="M1071 278h114" stroke="#c5dfa8" stroke-opacity=".55"/>
+    <text x="1071" y="304" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800">OG</text>
+    <text x="1184" y="304" text-anchor="end" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700">1.052</text>
+    <text x="1071" y="329" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800">FG</text>
+    <text x="1184" y="329" text-anchor="end" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700">1.010</text>
+    <text x="1128" y="367" text-anchor="middle" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" letter-spacing="1">5.2% ABV</text>
+
+    <text x="868" y="306" text-anchor="middle" fill="#183f25" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-style="italic" font-weight="700" letter-spacing=".5">GOLDEN HOUR</text>
+    <text x="868" y="338" text-anchor="middle" fill="#3c4b31" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic">West Coast Pilsner</text>
+    <path d="M756 357h224" stroke="#826c16" stroke-opacity=".45"/>
+    <text x="868" y="380" text-anchor="middle" fill="#3a442d" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.3">BREWED TO BE REMEMBERED</text>
+  </g>
+
+  <g transform="translate(510 472)">
+    <circle cx="8" cy="8" r="5" fill="#f4d000"/>
+    <text x="22" y="12" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.3">BATCH</text>
+    <path d="M78 8h32m-7-6 7 6-7 6" fill="none" stroke="#9ccb6d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <circle cx="126" cy="8" r="5" fill="#9ccb6d"/>
+    <text x="140" y="12" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.3">BREWLABEL</text>
+    <path d="M245 8h32m-7-6 7 6-7 6" fill="none" stroke="#9ccb6d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <circle cx="293" cy="8" r="5" fill="#f4d000"/>
+    <text x="307" y="12" fill="#fff9df" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.3">PRINT</text>
+  </g>
+
+  <path d="M72 568h1136" stroke="#d7e4cb" stroke-opacity=".28"/>
+  <text x="72" y="598" fill="#d5e3c9" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">BREWNODE.CO.UK</text>
+  <text x="1208" y="598" text-anchor="end" fill="#d5e3c9" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" letter-spacing="1.2">YOUR BREW. YOUR BRAND.</text>
+</svg>

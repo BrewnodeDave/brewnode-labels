@@ -313,7 +313,6 @@ function LabelArtwork({ label, backgroundImage }) {
       style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined}
     >
       <div className="label-inner">
-        <span className="label-wordmark">BREWNODE</span>
         <h3 className={`label-beer-name${beerNameLengthClass}`}>{beerName}</h3>
         {label.style?.trim() && <p className="label-beer-style">{label.style}</p>}
         {hasIngredients && (
