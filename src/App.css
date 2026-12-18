@@ -721,6 +721,52 @@
   width: 100%;
 }
 
+.label-zoom-trigger {
+  background: transparent;
+  border: 0;
+  cursor: zoom-in;
+  display: block;
+  margin: 0 auto;
+  max-width: 760px;
+  padding: 0;
+  width: 100%;
+}
+
+.label-zoom-trigger:focus-visible {
+  outline: 3px solid var(--brand-green);
+  outline-offset: 4px;
+}
+
+.label-lightbox {
+  align-items: center;
+  background: rgba(18, 23, 17, 0.92);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 60px 20px 20px;
+  position: fixed;
+  z-index: 1000;
+}
+
+.label-lightbox-artwork {
+  width: min(94vw, 270vh);
+}
+
+.label-lightbox-artwork .label-artwork {
+  max-width: none;
+  width: 100%;
+}
+
+.label-lightbox-close {
+  border-radius: 50%;
+  height: 42px;
+  padding: 0;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  width: 42px;
+}
+
 .label-inner {
   height: 100%;
   inset: 0;
@@ -1271,6 +1317,10 @@
 }
 
 @media print {
+  .label-lightbox {
+    display: none !important;
+  }
+
   @page {
     margin: 0;
     size: A4 portrait;

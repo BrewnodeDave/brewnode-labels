@@ -348,6 +348,13 @@ test('uses an uploaded image at the same size for preview and printed labels', a
       target: { files: [new File(['image'], 'custom.png', { type: 'image/png' })] },
     });
 
+    fireEvent.click(previewRegion.getByRole('button', { name: 'Enlarge label preview' }));
+    const enlargedPreview = screen.getByRole('dialog', { name: 'Enlarged label preview' });
+    expect(enlargedPreview.querySelector('.label-artwork').style.backgroundImage)
+      .toContain('blob:custom-label-background');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Enlarged label preview' })).not.toBeInTheDocument();
+
     const preview = screen
       .getByRole('region', { name: 'Your label' })
       .querySelector('.label-artwork');

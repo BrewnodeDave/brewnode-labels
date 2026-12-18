@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Unplug,
   Upload,
+  X,
 } from 'lucide-react';
 import './App.css';
 
@@ -348,6 +349,7 @@ function App() {
   const [label, setLabel] = useState(exampleLabel);
   const [backgroundImage, setBackgroundImage] = useState('');
   const [backgroundError, setBackgroundError] = useState('');
+  const [isLabelEnlarged, setIsLabelEnlarged] = useState(false);
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checkingConfiguration, setCheckingConfiguration] = useState(true);
@@ -355,6 +357,8 @@ function App() {
   const [error, setError] = useState('');
   const [connectionMessage, setConnectionMessage] = useState('');
   const backgroundInputRef = useRef(null);
+  const labelZoomTriggerRef = useRef(null);
+  const labelLightboxCloseRef = useRef(null);
 
   const selectedBatch = useMemo(
     () => batches.find((batch) => batch._id === selectedBatchId),
@@ -369,6 +373,30 @@ function App() {
     if (!backgroundImage) return undefined;
     return () => URL.revokeObjectURL(backgroundImage);
   }, [backgroundImage]);
+
+  useEffect(() => {
+    if (!isLabelEnlarged) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const zoomTrigger = labelZoomTriggerRef.current;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setIsLabelEnlarged(false);
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        labelLightboxCloseRef.current?.focus();
+      }
+    };
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    labelLightboxCloseRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      zoomTrigger?.focus();
+    };
+  }, [isLabelEnlarged]);
 
   const updateBackgroundImage = (event) => {
     const file = event.target.files?.[0];
@@ -802,7 +830,16 @@ function App() {
               </div>
 
               <div className="label-stage">
-                <LabelArtwork label={label} backgroundImage={backgroundImage} />
+                <button
+                  ref={labelZoomTriggerRef}
+                  type="button"
+                  className="label-zoom-trigger"
+                  aria-label="Enlarge label preview"
+                  title="Click to enlarge the label"
+                  onClick={() => setIsLabelEnlarged(true)}
+                >
+                  <LabelArtwork label={label} backgroundImage={backgroundImage} />
+                </button>
                 <div className="stage-caption">
                   <span><span className="caption-dot" /> PREVIEW UPDATES AS YOU EDIT</span>
                   <span>READY TO PRINT <Printer size={12} /></span>
@@ -817,6 +854,36 @@ function App() {
           </footer>
         </div>
       </main>
+      {isLabelEnlarged && (
+        <div
+          className="label-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Enlarged label preview"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setIsLabelEnlarged(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Tab') {
+              event.preventDefault();
+              labelLightboxCloseRef.current?.focus();
+            }
+          }}
+        >
+          <button
+            ref={labelLightboxCloseRef}
+            className="button button-dark label-lightbox-close"
+            type="button"
+            aria-label="Close enlarged label preview"
+            onClick={() => setIsLabelEnlarged(false)}
+          >
+            <X size={20} />
+          </button>
+          <div className="label-lightbox-artwork">
+            <LabelArtwork label={label} backgroundImage={backgroundImage} />
+          </div>
+        </div>
+      )}
       <div className="print-sheet" aria-hidden="true">
         {Array.from({ length: 3 }, (_, index) => (
           <LabelArtwork key={index} label={label} backgroundImage={backgroundImage} />
