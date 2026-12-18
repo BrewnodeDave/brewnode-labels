@@ -52,6 +52,10 @@ Connecting to Brewfather and importing batches requires a Brewfather Premium acc
 
 The server reads `.env` locally and uses credentials only to request batches from `api.brewfather.app`; they are not sent to or bundled into the browser. The `.env` file is excluded from Git. Credentials entered in the form are sent to the local server for the request and are not persisted. Use an API key with read-only access.
 
+## License
+
+This project is released under the Beerware License. See [LICENSE](./LICENSE).
+
 ## Print
 
 Select **Print label** to print only the label. In the print dialog, enable background graphics to include the reference image. Print size is 7.5 × 2.5 inches.
