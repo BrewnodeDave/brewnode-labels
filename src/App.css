@@ -744,7 +744,7 @@
 }
 
 .label-ingredients {
-  background: rgba(23, 67, 25, 0.93);
+  background: rgba(92, 122, 85, 0.98);
   border-right: 1px solid rgba(255, 255, 255, 0.45);
   box-sizing: border-box;
   color: #fff;
@@ -787,7 +787,7 @@
 }
 
 .label-water-panel {
-  background: rgba(23, 67, 25, 0.93);
+  background: rgba(92, 122, 85, 0.98);
   border-left: 1px solid rgba(255, 255, 255, 0.45);
   box-sizing: border-box;
   color: #fff;
