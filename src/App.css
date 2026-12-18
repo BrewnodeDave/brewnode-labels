@@ -1411,7 +1411,10 @@
   }
 
   .label-water-name,
-  .label-water-ions > div {
+  .label-water-ions > div,
+  .label-water-yeast,
+  .label-water-yeast > strong,
+  .label-water-gravity > div {
     font-size: 7pt;
   }
 
