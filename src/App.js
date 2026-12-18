@@ -5,7 +5,6 @@ import {
   Check,
   ChevronDown,
   HelpCircle,
-  Clock3,
   ExternalLink,
   Eye,
   EyeOff,
@@ -577,10 +576,6 @@ function App() {
     setError('');
   };
 
-  const updateLabel = (field) => (event) => {
-    setLabel((current) => ({ ...current, [field]: event.target.value }));
-  };
-
   const resetLabel = () => {
     if (selectedBatch) {
       setLabel(getBatchLabel(selectedBatch));
@@ -754,77 +749,10 @@ function App() {
           </section>
 
           <div className="studio-grid">
-            <section className="editor-panel" aria-labelledby="details-title">
-              <div className="section-heading">
-                <div>
-                  <span className="section-index">01 — DETAILS</span>
-                  <h2 id="details-title">Make it yours</h2>
-                </div>
-                <span className="live-tag"><span /> LIVE PREVIEW</span>
-              </div>
-              <p className="editor-intro">The essentials, straight from the brew sheet. Fine-tune anything below.</p>
-
-              <div className="editor-fields">
-                <label className="editor-field field-full">
-                  <span>Beer name <span className="required-mark">*</span></span>
-                  <input
-                    type="text"
-                    placeholder="e.g. Golden Hour"
-                    value={label.name}
-                    onChange={updateLabel('name')}
-                    maxLength={60}
-                  />
-                </label>
-                <label className="editor-field field-full">
-                  <span>Beer style <span className="required-mark">*</span></span>
-                  <input
-                    type="text"
-                    placeholder="e.g. West Coast Pilsner"
-                    value={label.style}
-                    onChange={updateLabel('style')}
-                    maxLength={60}
-                  />
-                </label>
-                <label className="editor-field">
-                  <span>Alcohol by volume <span className="required-mark">*</span></span>
-                  <div className="input-suffix-wrap">
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      min="0"
-                      max="30"
-                      step="0.1"
-                      placeholder="5.2"
-                      value={label.abv}
-                      onChange={updateLabel('abv')}
-                    />
-                    <span>%</span>
-                  </div>
-                </label>
-                <label className="editor-field">
-                  <span><Clock3 size={13} /> Completed on <span className="required-mark">*</span></span>
-                  <input
-                    type="date"
-                    value={label.completedDate}
-                    onChange={updateLabel('completedDate')}
-                  />
-                </label>
-              </div>
-
-              <div className="editor-footnote">
-                <span className="footnote-star">*</span>
-                <span>
-                  {connected
-                    ? 'Fill in all four details for a complete label. Changes only affect this label.'
-                    : 'Fill in all four details for a complete label, or connect Brewfather to fill them in.'}
-                </span>
-              </div>
-            </section>
-
             <section className="preview-panel" aria-labelledby="preview-title">
               <div className="section-heading preview-heading">
                 <div>
-                  <span className="section-index">02 — THE FINISH</span>
+                  <span className="section-index">01 — THE FINISH</span>
                   <h2 id="preview-title">Your label</h2>
                 </div>
                 <span className="preview-format">A4 <span>·</span> 3 PER PAGE <span>·</span> 7.5 × 2.5 IN</span>
@@ -890,7 +818,7 @@ function App() {
                   <LabelArtwork label={label} backgroundImage={backgroundImage} />
                 </button>
                 <div className="stage-caption">
-                  <span><span className="caption-dot" /> PREVIEW UPDATES AS YOU EDIT</span>
+                  <span><span className="caption-dot" /> PREVIEW UPDATES WITH YOUR BATCH</span>
                   <span>READY TO PRINT <Printer size={12} /></span>
                 </div>
               </div>

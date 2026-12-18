@@ -185,7 +185,7 @@ test('automatically loads batches from server credentials without exposing them'
   }
 });
 
-test('keeps the sample label editable and updates its preview', async () => {
+test('removes the manual details panel and keeps the sample preview', async () => {
   const originalFetch = global.fetch;
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
@@ -194,19 +194,13 @@ test('keeps the sample label editable and updates its preview', async () => {
 
   try {
     render(<App />);
-    await screen.findByPlaceholderText('e.g. Golden Hour');
-    const labelPreview = screen.getByRole('region', { name: 'Your label' });
-    fireEvent.change(screen.getByPlaceholderText('e.g. Golden Hour'), {
-      target: { value: 'Autumn Amber' },
-    });
+    await screen.findByPlaceholderText('Your Brewfather user ID');
+    expect(screen.queryByRole('heading', { name: 'Make it yours' })).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('e.g. Golden Hour')).not.toBeInTheDocument();
 
-    expect(screen.getByRole('heading', { name: 'Autumn Amber' })).toBeInTheDocument();
-
-    fireEvent.change(screen.getByPlaceholderText('e.g. West Coast Pilsner'), {
-      target: { value: '' },
-    });
-
-    expect(labelPreview.querySelector('.label-beer-style')).not.toBeInTheDocument();
+    const preview = within(screen.getByRole('region', { name: 'Your label' }));
+    expect(preview.getByRole('heading', { name: 'Golden Hour' })).toBeInTheDocument();
+    expect(preview.getByText('West Coast Pilsner')).toBeInTheDocument();
   } finally {
     global.fetch = originalFetch;
   }
@@ -214,19 +208,37 @@ test('keeps the sample label editable and updates its preview', async () => {
 
 test('wraps and reduces the beer-name size for long names', async () => {
   const originalFetch = global.fetch;
-  global.fetch = jest.fn().mockResolvedValue({
-    ok: true,
-    json: async () => ({ credentialsConfigured: false }),
-  });
+  const longName = 'An Exceptionally Long Seasonal Celebration Ale';
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ credentialsConfigured: false }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        batches: [{
+          _id: 'long-name-batch',
+          name: longName,
+          status: 'Completed',
+          recipe: { name: longName },
+        }],
+      }),
+    });
 
   try {
     render(<App />);
-    const longName = 'An Exceptionally Long Seasonal Celebration Ale';
-    fireEvent.change(await screen.findByPlaceholderText('e.g. Golden Hour'), {
-      target: { value: longName },
+    fireEvent.change(await screen.findByPlaceholderText('Your Brewfather user ID'), {
+      target: { value: 'user-id' },
     });
+    fireEvent.change(screen.getByPlaceholderText('Paste your API key'), {
+      target: { value: 'read-only-api-key' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /connect/i }));
 
-    expect(screen.getByRole('heading', { name: longName })).toHaveClass('label-beer-name-extra-long');
+    expect(await screen.findByRole('heading', { name: longName })).toHaveClass(
+      'label-beer-name-extra-long',
+    );
     expect(document.querySelector('.print-sheet .label-beer-name')).toHaveClass(
       'label-beer-name-extra-long',
     );
@@ -262,20 +274,41 @@ test('opens the browser print dialog for a complete label', async () => {
   }
 });
 
-test('allows printing when label details are incomplete', async () => {
+test('allows printing imported batches with incomplete label details', async () => {
   const originalFetch = global.fetch;
   const print = jest.spyOn(window, 'print').mockImplementation(() => {});
-  global.fetch = jest.fn().mockResolvedValue({
-    ok: true,
-    json: async () => ({ credentialsConfigured: false }),
-  });
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ credentialsConfigured: false }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        batches: [{
+          _id: 'incomplete-batch',
+          name: 'Batch',
+          status: 'Completed',
+          recipe: {},
+        }],
+      }),
+    });
 
   try {
     render(<App />);
-    const printButton = await screen.findByRole('button', { name: /print label/i });
-    fireEvent.change(screen.getByPlaceholderText('e.g. Golden Hour'), {
-      target: { value: '' },
+    fireEvent.change(await screen.findByPlaceholderText('Your Brewfather user ID'), {
+      target: { value: 'user-id' },
     });
+    fireEvent.change(screen.getByPlaceholderText('Paste your API key'), {
+      target: { value: 'read-only-api-key' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /connect/i }));
+
+    const printButton = await screen.findByRole('button', { name: /print label/i });
+    const preview = within(screen.getByRole('region', { name: 'Your label' }));
+    await preview.findByRole('heading', { name: 'Batch' });
+    expect(preview.getByText('Add completion date')).toBeInTheDocument();
+    expect(preview.queryByText('Pale Ale')).not.toBeInTheDocument();
 
     expect(printButton).toBeEnabled();
     fireEvent.click(printButton);
