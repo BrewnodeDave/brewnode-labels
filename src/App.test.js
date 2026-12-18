@@ -317,3 +317,45 @@ test('shows OG and FG in the right panel when water chemistry is unavailable', a
     global.fetch = originalFetch;
   }
 });
+
+test('uses an uploaded image at the same size for preview and printed labels', async () => {
+  const originalFetch = global.fetch;
+  const originalCreateObjectURL = URL.createObjectURL;
+  const originalRevokeObjectURL = URL.revokeObjectURL;
+  URL.createObjectURL = jest.fn().mockReturnValue('blob:custom-label-background');
+  URL.revokeObjectURL = jest.fn();
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ credentialsConfigured: false }),
+  });
+
+  try {
+    render(<App />);
+    expect(screen.getByText(/2250 × 750 px for sharp printing/)).toBeInTheDocument();
+    const uploadInput = await screen.findByLabelText('Upload background image');
+    fireEvent.change(uploadInput, {
+      target: { files: [new File(['image'], 'custom.png', { type: 'image/png' })] },
+    });
+
+    const preview = screen
+      .getByRole('region', { name: 'Your label' })
+      .querySelector('.label-artwork');
+    const printedLabels = document.querySelectorAll('.print-sheet .label-artwork');
+
+    expect(preview.style.backgroundImage).toContain('blob:custom-label-background');
+    expect(printedLabels).toHaveLength(3);
+    printedLabels.forEach((printedLabel) => {
+      expect(printedLabel.style.backgroundImage).toContain('blob:custom-label-background');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Original background' }));
+    expect(preview.style.backgroundImage).toBe('');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:custom-label-background');
+  } finally {
+    global.fetch = originalFetch;
+    if (originalCreateObjectURL) URL.createObjectURL = originalCreateObjectURL;
+    else delete URL.createObjectURL;
+    if (originalRevokeObjectURL) URL.revokeObjectURL = originalRevokeObjectURL;
+    else delete URL.revokeObjectURL;
+  }
+});

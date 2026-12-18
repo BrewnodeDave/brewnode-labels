@@ -107,9 +107,17 @@
   margin-top: 9px;
 }
 
+.heading-tools {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .heading-actions {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 9px;
   padding-bottom: 4px;
 }
@@ -158,6 +166,19 @@
 .button-outline:hover {
   background: #f4f3ec;
   border-color: #d2d3c6;
+}
+
+.background-upload-button {
+  cursor: pointer;
+}
+
+.background-upload-help {
+  color: #898b80;
+  font-size: 9px;
+  line-height: 1.4;
+  margin: 0;
+  max-width: 360px;
+  text-align: right;
 }
 
 .connection-card {
@@ -1090,6 +1111,15 @@
     flex-direction: column;
     gap: 17px;
     margin-bottom: 19px;
+  }
+
+  .heading-tools {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .background-upload-help {
+    text-align: left;
   }
 
   .page-heading h1 {

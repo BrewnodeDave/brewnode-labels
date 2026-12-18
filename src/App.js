@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowUpRight,
@@ -15,6 +15,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Unplug,
+  Upload,
 } from 'lucide-react';
 import './App.css';
 
@@ -246,7 +247,7 @@ function getBatchLabel(batch) {
   };
 }
 
-function LabelArtwork({ label }) {
+function LabelArtwork({ label, backgroundImage }) {
   const hasIngredients = label.malts?.length > 0 || label.hops?.length > 0;
   const hasGravity = Boolean(label.gravity?.og || label.gravity?.fg);
   const hasPanels = hasIngredients || label.waterChemistry || hasGravity;
@@ -262,6 +263,7 @@ function LabelArtwork({ label }) {
     <div
       className={`label-artwork${hasPanels ? ' label-artwork-with-panels' : ''}`}
       aria-label="Live beer label preview"
+      style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined}
     >
       <div className="label-inner">
         <span className="label-wordmark">BREWNODE</span>
@@ -344,12 +346,15 @@ function App() {
   const [batches, setBatches] = useState([]);
   const [selectedBatchId, setSelectedBatchId] = useState('');
   const [label, setLabel] = useState(exampleLabel);
+  const [backgroundImage, setBackgroundImage] = useState('');
+  const [backgroundError, setBackgroundError] = useState('');
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checkingConfiguration, setCheckingConfiguration] = useState(true);
   const [usingEnvironmentCredentials, setUsingEnvironmentCredentials] = useState(false);
   const [error, setError] = useState('');
   const [connectionMessage, setConnectionMessage] = useState('');
+  const backgroundInputRef = useRef(null);
 
   const selectedBatch = useMemo(
     () => batches.find((batch) => batch._id === selectedBatchId),
@@ -358,6 +363,31 @@ function App() {
 
   const updateCredential = (field) => (event) => {
     setCredentials((current) => ({ ...current, [field]: event.target.value }));
+  };
+
+  useEffect(() => {
+    if (!backgroundImage) return undefined;
+    return () => URL.revokeObjectURL(backgroundImage);
+  }, [backgroundImage]);
+
+  const updateBackgroundImage = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setBackgroundError('Choose an image file for the label background.');
+      return;
+    }
+
+    setBackgroundError('');
+    setBackgroundImage(URL.createObjectURL(file));
+  };
+
+  const resetBackgroundImage = () => {
+    setBackgroundImage('');
+    setBackgroundError('');
+    if (backgroundInputRef.current) backgroundInputRef.current.value = '';
   };
 
   const loadBatches = useCallback(async (requestCredentials = {}, fromEnvironment = false) => {
@@ -505,20 +535,49 @@ function App() {
               <h1>Label <span>studio</span></h1>
               <p className="page-subtitle">Turn your latest batch into something worth keeping.</p>
             </div>
-            <div className="heading-actions">
-              <button type="button" className="button button-quiet" onClick={resetLabel}>
-                <RotateCcw size={15} /> Reset
-              </button>
-              <button
-                type="button"
-                className="button button-dark"
-                onClick={() => window.print()}
-                title="Print the current label"
-              >
-                <Printer size={16} /> Print label
-              </button>
+            <div className="heading-tools">
+              <div className="heading-actions">
+                <button type="button" className="button button-quiet" onClick={resetLabel}>
+                  <RotateCcw size={15} /> Reset
+                </button>
+                <label className="button button-quiet background-upload-button">
+                  <Upload size={15} />
+                  {backgroundImage ? 'Change background' : 'Upload background'}
+                  <input
+                    ref={backgroundInputRef}
+                    className="sr-only"
+                    type="file"
+                    accept="image/*"
+                    aria-label="Upload background image"
+                    onChange={updateBackgroundImage}
+                  />
+                </label>
+                {backgroundImage && (
+                  <button
+                    type="button"
+                    className="button button-quiet"
+                    onClick={resetBackgroundImage}
+                  >
+                    Original background
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="button button-dark"
+                  onClick={() => window.print()}
+                  title="Print the current label"
+                >
+                  <Printer size={16} /> Print label
+                </button>
+              </div>
+              <p className="background-upload-help">
+                Best fit: 3:1 landscape (2250 × 750 px for sharp printing). Images are stretched to fill.
+              </p>
             </div>
           </div>
+          {backgroundError && (
+            <p className="form-message form-error" role="alert">{backgroundError}</p>
+          )}
 
           <section className={`connection-card${connected ? ' connection-card-connected' : ''}`} id="brewfather">
             <div className="connection-icon">
@@ -724,7 +783,7 @@ function App() {
               </div>
 
               <div className="label-stage">
-                <LabelArtwork label={label} />
+                <LabelArtwork label={label} backgroundImage={backgroundImage} />
                 <div className="stage-caption">
                   <span><span className="caption-dot" /> PREVIEW UPDATES AS YOU EDIT</span>
                   <span>READY TO PRINT <Printer size={12} /></span>
@@ -741,7 +800,7 @@ function App() {
       </main>
       <div className="print-sheet" aria-hidden="true">
         {Array.from({ length: 3 }, (_, index) => (
-          <LabelArtwork key={index} label={label} />
+          <LabelArtwork key={index} label={label} backgroundImage={backgroundImage} />
         ))}
       </div>
     </div>

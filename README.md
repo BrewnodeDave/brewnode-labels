@@ -53,7 +53,9 @@ The server reads `.env` locally and uses credentials only to request batches fro
 
 ## Print
 
-Select **Print label** to print only the label. In the print dialog, enable background graphics to include the reference image. Print size is 6 × 2 inches.
+Select **Print label** to print only the label. In the print dialog, enable background graphics to include the reference image. Print size is 7.5 × 2.5 inches.
+
+Uploaded backgrounds should use a 3:1 landscape ratio. For sharp printing at the label's 7.5 × 2.5 inch size, use an image around 2250 × 750 pixels; other sizes are stretched to fill the label.
 
 ## Available scripts
 
