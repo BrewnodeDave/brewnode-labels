@@ -27,6 +27,7 @@ const exampleLabel = {
   completedDate: '2025-08-16',
   malts: [],
   hops: [],
+  yeast: [],
 };
 
 function toDateInputValue(value) {
@@ -82,6 +83,43 @@ function getFirstIngredientList(...sources) {
       ? source.length > 0
       : source && typeof source === 'object' && Object.keys(source).length > 0,
   ) || [];
+}
+
+function getYeastNames(recipe) {
+  const source = [
+    recipe.yeasts,
+    recipe.yeast,
+    recipe.data?.yeasts,
+    recipe.data?.yeast,
+    recipe.data?.yeastAdditions,
+    recipe.data?.yeast_additions,
+    recipe.ingredients?.yeasts,
+    recipe.ingredients?.yeast_additions,
+  ].find((value) => (
+    typeof value === 'string'
+      ? Boolean(value.trim())
+      : Array.isArray(value)
+        ? value.length > 0
+        : value && typeof value === 'object' && Object.keys(value).length > 0
+  ));
+  const entries = typeof source === 'string'
+    ? [source]
+    : Array.isArray(source)
+      ? source
+      : source && typeof source === 'object'
+        ? typeof source.name === 'string'
+          ? [source]
+          : Object.values(source)
+        : [];
+
+  return entries.flatMap((entry) => {
+    const name = typeof entry === 'string'
+      ? entry.trim()
+      : typeof entry?.name === 'string'
+        ? entry.name.trim()
+        : '';
+    return name ? [name] : [];
+  });
 }
 
 function getIngredientDetails(source, defaultUnit, maltOnly = false) {
@@ -233,6 +271,7 @@ function getBatchLabel(batch) {
   );
   const waterChemistry = getWaterChemistry(recipe);
   const gravity = getGravity(batch, recipe);
+  const yeast = getYeastNames(recipe);
 
   return {
     name: getBatchName(batch),
@@ -245,13 +284,20 @@ function getBatchLabel(batch) {
     hops: getIngredientDetails(hops, 'g'),
     waterChemistry,
     gravity,
+    yeast,
   };
 }
 
 function LabelArtwork({ label, backgroundImage }) {
   const hasIngredients = label.malts?.length > 0 || label.hops?.length > 0;
   const hasGravity = Boolean(label.gravity?.og || label.gravity?.fg);
-  const hasPanels = hasIngredients || label.waterChemistry || hasGravity;
+  const hasYeast = label.yeast?.length > 0;
+  const hasPanels = hasIngredients || label.waterChemistry || hasGravity || hasYeast;
+  const waterPanelLabel = [
+    label.waterChemistry && 'Water chemistry',
+    hasGravity && (label.waterChemistry ? 'gravity' : 'Gravity'),
+    hasYeast && (label.waterChemistry || hasGravity ? 'yeast' : 'Yeast'),
+  ].filter(Boolean).join(' and ');
   const beerName = label.name || 'Your beer name';
   const beerNameLength = beerName.trim().length;
   const beerNameLengthClass = beerNameLength > 38
@@ -290,15 +336,13 @@ function LabelArtwork({ label, backgroundImage }) {
             )}
           </aside>
         )}
-        {(label.waterChemistry || hasGravity) && (
+        {(label.waterChemistry || hasGravity || hasYeast) && (
           <aside
             className="label-water-panel"
-            aria-label={label.waterChemistry
-              ? `Water chemistry${hasGravity ? ' and gravity' : ''}`
-              : 'Gravity'}
+            aria-label={waterPanelLabel}
           >
             <strong className="label-water-heading">
-              {label.waterChemistry ? 'WATER PROFILE' : 'GRAVITY'}
+              {label.waterChemistry ? 'WATER PROFILE' : hasGravity ? 'GRAVITY' : 'YEAST'}
             </strong>
             {label.waterChemistry?.name && (
               <span className="label-water-name">{label.waterChemistry.name}</span>
@@ -313,6 +357,12 @@ function LabelArtwork({ label, backgroundImage }) {
             )}
             {label.waterChemistry?.mashPh && (
               <span className="label-water-ph">MASH pH {label.waterChemistry.mashPh}</span>
+            )}
+            {hasYeast && (
+              <div className="label-water-yeast">
+                {(label.waterChemistry || hasGravity) && <strong>YEAST</strong>}
+                <span>{label.yeast.join(', ')}</span>
+              </div>
             )}
             {hasGravity && (
               <div className="label-water-gravity">

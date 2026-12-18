@@ -27,6 +27,7 @@ test('orders completed batches newest first and maps the selected batch onto the
               hop_additions: [
                 { name: 'Fuggle', amount: { value: 25, unit: 'g' } },
               ],
+              yeast_additions: [{ name: 'LalBrew Belle Saison' }],
               water_additions: [
                 {
                   name: 'Grodziskie water',
@@ -56,6 +57,7 @@ test('orders completed batches newest first and maps the selected batch onto the
                 malt1: { name: 'Pale Ale Malt', amount: 5.5 },
                 malt2: { name: 'Wheat Malt', amount: 0.5 },
               },
+              yeast: { name: 'SafAle US-05' },
             },
             hops: [{ name: 'Cascade', amount: 20 }],
             water: {
@@ -103,7 +105,8 @@ test('orders completed batches newest first and maps the selected batch onto the
     expect(preview.getByText('Wheat Malt 0.5 kg')).toBeInTheDocument();
     expect(preview.getByText('Cascade 20 g')).toBeInTheDocument();
     expect(preview.getByLabelText('Recipe ingredients')).toBeInTheDocument();
-    expect(preview.getByLabelText('Water chemistry and gravity')).toBeInTheDocument();
+    expect(preview.getByLabelText('Water chemistry and gravity and yeast')).toBeInTheDocument();
+    expect(preview.getByText('SafAle US-05')).toBeInTheDocument();
     expect(preview.getByText('Hoppy')).toBeInTheDocument();
     expect(preview.getByText('110')).toBeInTheDocument();
     expect(preview.getByText('MASH pH 5.14')).toBeInTheDocument();
@@ -134,6 +137,7 @@ test('orders completed batches newest first and maps the selected batch onto the
     expect(preview.getByText('1.007')).toBeInTheDocument();
     expect(preview.queryByText(/Lactose/)).not.toBeInTheDocument();
     expect(preview.getByText('Grodziskie water')).toBeInTheDocument();
+    expect(preview.getByText('LalBrew Belle Saison')).toBeInTheDocument();
     expect(preview.getByText('14')).toBeInTheDocument();
   } finally {
     global.fetch = originalFetch;

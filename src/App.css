@@ -969,6 +969,27 @@
   text-align: right;
 }
 
+.label-water-yeast {
+  color: #fff;
+  font-size: clamp(5px, 0.9cqw, 7px);
+  font-weight: 650;
+  line-height: 1.12;
+  margin-top: 4%;
+  overflow-wrap: anywhere;
+}
+
+.label-water-yeast > strong {
+  display: block;
+  font-size: clamp(5px, 0.85cqw, 6px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 1px;
+}
+
+.label-water-yeast > span {
+  display: block;
+}
+
 .label-water-unit {
   grid-column: 1 / -1;
 }
