@@ -744,9 +744,10 @@
 }
 
 .label-ingredients {
-  background: rgba(248, 224, 132, 0.82);
-  border-right: 1px solid rgba(57, 45, 24, 0.48);
+  background: rgba(23, 67, 25, 0.93);
+  border-right: 1px solid rgba(255, 255, 255, 0.45);
   box-sizing: border-box;
+  color: #fff;
   height: 76%;
   left: 2%;
   overflow: hidden;
@@ -762,7 +763,7 @@
 }
 
 .label-ingredient-group > strong {
-  color: #252116;
+  color: #fff;
   display: block;
   font-size: clamp(6px, 1.05cqw, 8px);
   font-weight: 800;
@@ -778,7 +779,7 @@
 }
 
 .label-ingredient-group li {
-  color: #30291a;
+  color: #fff;
   font-size: clamp(5px, 0.95cqw, 7px);
   font-weight: 600;
   line-height: 1.12;
@@ -786,9 +787,10 @@
 }
 
 .label-water-panel {
-  background: rgba(248, 224, 132, 0.82);
-  border-left: 1px solid rgba(57, 45, 24, 0.48);
+  background: rgba(23, 67, 25, 0.93);
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
   box-sizing: border-box;
+  color: #fff;
   height: 76%;
   overflow: hidden;
   padding: 2% 1.5%;
@@ -800,7 +802,7 @@
 }
 
 .label-water-heading {
-  color: #252116;
+  color: #fff;
   display: block;
   font-size: clamp(6px, 1.05cqw, 8px);
   font-weight: 800;
@@ -809,7 +811,7 @@
 }
 
 .label-water-name {
-  color: #30291a;
+  color: #fff;
   display: block;
   font-size: clamp(5px, 0.95cqw, 7px);
   font-weight: 650;
@@ -829,7 +831,7 @@
 
 .label-water-ions > div {
   align-items: baseline;
-  color: #30291a;
+  color: #fff;
   display: flex;
   font-size: clamp(5px, 0.9cqw, 7px);
   font-weight: 600;
@@ -843,7 +845,7 @@
 
 .label-water-unit,
 .label-water-ph {
-  color: #30291a;
+  color: #fff;
   display: block;
   font-size: clamp(5px, 0.85cqw, 6px);
   font-weight: 700;
