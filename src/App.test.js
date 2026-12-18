@@ -79,6 +79,7 @@ test('orders completed batches newest first and maps the selected batch onto the
   try {
     render(<App />);
     await screen.findByPlaceholderText('Your Brewfather user ID');
+    expect(screen.getByText(/Brewfather Premium account is required/i)).toBeInTheDocument();
     const preview = within(screen.getByRole('region', { name: 'Your label' }));
     fireEvent.change(screen.getByPlaceholderText('Your Brewfather user ID'), {
       target: { value: 'user-id' },
@@ -163,6 +164,7 @@ test('automatically loads batches from server credentials without exposing them'
     expect(await screen.findByRole('heading', { name: 'Garden Porter' })).toBeInTheDocument();
     expect(screen.queryByPlaceholderText('Paste your API key')).not.toBeInTheDocument();
     expect(screen.getByText(/Loaded from server configuration/)).toBeInTheDocument();
+    expect(screen.getByText(/Brewfather Premium account is required/)).toBeInTheDocument();
     expect(global.fetch).toHaveBeenNthCalledWith(
       2,
       '/api/batches',

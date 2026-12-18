@@ -7,8 +7,7 @@ A print-ready beer label studio that turns completed Brewfather batches into a c
 - Connect to Brewfather with a read-only API key and fetch up to 50 completed batches, newest first.
 - Edit the beer name, style, ABV, and completion date; see every change in the live preview.
 - Print over the supplied stitched-label image, with the original black lettering removed for live batch details.
-- Use the label editor without connecti
-- ng an account.
+- Connecting to Brewfather and importing batches requires a Brewfather Premium account. You can still edit and print labels manually without connecting.
 
 ## Get started
 
@@ -37,6 +36,8 @@ The Netlify configuration builds the static app and publishes the two Netlify Fu
 On Netlify, enter your Brewfather User ID and read-only API key in the app each session. The functions do not read credentials from Netlify environment variables or persist credentials; they forward the submitted values to Brewfather over HTTPS. Do not add your Brewfather API key as a Netlify environment variable.
 
 ## Connect Brewfather
+
+Connecting to Brewfather and importing batches requires a Brewfather Premium account. Without Premium, you can still use the label editor manually, but batch import will not work.
 
 1. In Brewfather, open **Settings → API keys** and create a key with the **Batches: Read** (`batches.read`) scope.
 2. Either enter your User ID and API key in the label studio, or copy `.env.example` to `.env` and add them there:

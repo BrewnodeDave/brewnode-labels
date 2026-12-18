@@ -261,6 +261,16 @@
   margin: 4px 0 13px;
 }
 
+.premium-requirement {
+  background: #f4f4eb;
+  border-left: 2px solid #a7ad82;
+  color: #555943;
+  font-size: 10px;
+  line-height: 1.5;
+  margin: -6px 0 13px;
+  padding: 6px 9px;
+}
+
 .configuration-loading {
   align-items: center;
   color: #73776d;

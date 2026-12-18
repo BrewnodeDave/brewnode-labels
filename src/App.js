@@ -603,6 +603,9 @@ function App() {
                   Connect your Brewfather account to fetch completed batches and their recipes.
                 </p>
               )}
+              <p className="premium-requirement">
+                A Brewfather Premium account is required to connect and import batches.
+              </p>
               {connected ? (
                 <div className="connected-controls">
                   {batches.length > 0 && (
