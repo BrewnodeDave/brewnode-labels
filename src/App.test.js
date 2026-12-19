@@ -47,19 +47,26 @@ test('orders completed batches newest first and maps the selected batch onto the
           measuredAbv: 7.1,
           measuredOg: 1.066,
           measuredFg: 1.014,
+          batchFermentables: [
+            { name: 'Pale Ale Malt', type: 'Grain', amount: 5.65 },
+          ],
+          batchFermentablesLocal: [
+            { name: 'Wheat Malt', type: 'Grain', amount: 0.5 },
+          ],
+          batchHops: [{ name: 'Cascade', amount: 20 }],
           recipe: {
             style: { name: 'Robust Porter' },
             og: 1.064,
             fg: 1.012,
             abv: 7,
+            fermentables: [
+              { name: 'Pale Ale Malt', type: 'Grain', amount: 5.31 },
+              { name: 'Wheat Malt', type: 'Grain', amount: 0.5 },
+            ],
             data: {
-              mashFermentables: {
-                malt1: { name: 'Pale Ale Malt', amount: 5.5 },
-                malt2: { name: 'Wheat Malt', amount: 0.5 },
-              },
               yeast: { name: 'SafAle US-05' },
             },
-            hops: [{ name: 'Cascade', amount: 20 }],
+            hops: [{ name: 'Cascade', amount: 15 }],
             water: {
               target: {
                 name: 'Hoppy',
@@ -102,9 +109,11 @@ test('orders completed batches newest first and maps the selected batch onto the
     expect(preview.getByText('7.1%')).toBeInTheDocument();
     expect(preview.getByText('3 February 2026')).toBeInTheDocument();
     expect(preview.queryByText('COMPLETED')).not.toBeInTheDocument();
-    expect(preview.getByText('Pale Ale Malt 5.5 kg')).toBeInTheDocument();
+    expect(preview.getByText('Pale Ale Malt 5.65 kg')).toBeInTheDocument();
+    expect(preview.queryByText('Pale Ale Malt 5.31 kg')).not.toBeInTheDocument();
     expect(preview.getByText('Wheat Malt 0.5 kg')).toBeInTheDocument();
     expect(preview.getByText('Cascade 20 g')).toBeInTheDocument();
+    expect(preview.queryByText('Cascade 15 g')).not.toBeInTheDocument();
     expect(preview.getByLabelText('Recipe ingredients')).toBeInTheDocument();
     expect(preview.getByLabelText('Water chemistry and gravity and yeast')).toBeInTheDocument();
     expect(preview.getByText('SafAle US-05')).toBeInTheDocument();

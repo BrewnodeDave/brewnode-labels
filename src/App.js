@@ -84,6 +84,15 @@ function getFirstIngredientList(...sources) {
   ) || [];
 }
 
+function getBatchIngredientList(batch, batchField, localBatchField, ...recipeSources) {
+  const batchIngredients = [
+    ...(Array.isArray(batch[batchField]) ? batch[batchField] : []),
+    ...(Array.isArray(batch[localBatchField]) ? batch[localBatchField] : []),
+  ];
+
+  return batchIngredients.length ? batchIngredients : getFirstIngredientList(...recipeSources);
+}
+
 function getYeastNames(recipe) {
   const source = [
     recipe.yeasts,
@@ -257,13 +266,19 @@ function getGravity(batch, recipe) {
 function getBatchLabel(batch) {
   const recipe = batch.recipe || {};
   const style = recipe.style;
-  const malts = getFirstIngredientList(
+  const malts = getBatchIngredientList(
+    batch,
+    'batchFermentables',
+    'batchFermentablesLocal',
     recipe.data?.mashFermentables,
     recipe.fermentables,
     recipe.malts,
     recipe.ingredients?.fermentable_additions,
   );
-  const hops = getFirstIngredientList(
+  const hops = getBatchIngredientList(
+    batch,
+    'batchHops',
+    'batchHopsLocal',
     recipe.hops,
     recipe.data?.hops,
     recipe.ingredients?.hop_additions,
