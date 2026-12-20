@@ -270,18 +270,18 @@ function getBatchLabel(batch) {
     batch,
     'batchFermentables',
     'batchFermentablesLocal',
-    recipe.data?.mashFermentables,
+    recipe.ingredients?.fermentable_additions,
     recipe.fermentables,
     recipe.malts,
-    recipe.ingredients?.fermentable_additions,
+    recipe.data?.mashFermentables,
   );
   const hops = getBatchIngredientList(
     batch,
     'batchHops',
     'batchHopsLocal',
+    recipe.ingredients?.hop_additions,
     recipe.hops,
     recipe.data?.hops,
-    recipe.ingredients?.hop_additions,
   );
   const waterChemistry = getWaterChemistry(recipe);
   const gravity = getGravity(batch, recipe);

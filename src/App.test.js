@@ -154,6 +154,64 @@ test('orders completed batches newest first and maps the selected batch onto the
   }
 });
 
+test('prefers explicit recipe additions over legacy ingredient amounts', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ credentialsConfigured: false }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        batches: [{
+          _id: 'west-fife-ipa',
+          name: 'West Fife IPA',
+          status: 'Completed',
+          recipe: {
+            ingredients: {
+              fermentable_additions: [
+                { name: 'Pale Ale Golden Promise', type: 'grain', amount: { value: 5.65, unit: 'kg' } },
+              ],
+              hop_additions: [
+                { name: 'Centennial', amount: { value: 50, unit: 'g' } },
+              ],
+            },
+            fermentables: [
+              { name: 'Pale Ale Golden Promise', type: 'Grain', amount: 5.31 },
+            ],
+            hops: [{ name: 'Centennial', amount: 25 }],
+            data: {
+              mashFermentables: {
+                malt1: { name: 'Pale Ale Golden Promise', amount: 5.31 },
+              },
+            },
+          },
+        }],
+      }),
+    });
+
+  try {
+    render(<App />);
+    fireEvent.change(await screen.findByPlaceholderText('Your Brewfather user ID'), {
+      target: { value: 'user-id' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('Paste your API key'), {
+      target: { value: 'read-only-api-key' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /connect/i }));
+
+    const preview = within(screen.getByRole('region', { name: 'Your label' }));
+    expect(await preview.findByRole('heading', { name: 'West Fife IPA' })).toBeInTheDocument();
+    expect(preview.getByText('Pale Ale Golden Promise 5.65 kg')).toBeInTheDocument();
+    expect(preview.queryByText('Pale Ale Golden Promise 5.31 kg')).not.toBeInTheDocument();
+    expect(preview.getByText('Centennial 50 g')).toBeInTheDocument();
+    expect(preview.queryByText('Centennial 25 g')).not.toBeInTheDocument();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test('automatically loads batches from server credentials without exposing them', async () => {
   const originalFetch = global.fetch;
   global.fetch = jest
