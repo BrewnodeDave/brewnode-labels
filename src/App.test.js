@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
 test('orders completed batches newest first and maps the selected batch onto the label', async () => {
   const originalFetch = global.fetch;
   global.fetch = jest.fn().mockResolvedValue({
@@ -254,7 +258,7 @@ test('automatically loads batches from server credentials without exposing them'
   }
 });
 
-test('removes the manual details panel and keeps the sample preview', async () => {
+test('keeps appearance controls inline without editable batch values', async () => {
   const originalFetch = global.fetch;
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
@@ -264,12 +268,54 @@ test('removes the manual details panel and keeps the sample preview', async () =
   try {
     render(<App />);
     await screen.findByPlaceholderText('Your Brewfather user ID');
-    expect(screen.queryByRole('heading', { name: 'Make it yours' })).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText('e.g. Golden Hour')).not.toBeInTheDocument();
+    expect(screen.queryByText(/MAKE IT YOURS/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Customize your label' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Beer name')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Label appearance and visibility'));
+    expect(screen.getByLabelText('Title color')).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: 'Show beer name' })).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: 'Show malts' })).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: 'Show hops' })).toBeEnabled();
 
     const preview = within(screen.getByRole('region', { name: 'Your label' }));
     expect(preview.getByRole('heading', { name: 'Golden Hour' })).toBeInTheDocument();
     expect(preview.getByText('West Coast Pilsner')).toBeInTheDocument();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('persists appearance settings without saving batch values', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ credentialsConfigured: false }),
+  });
+
+  try {
+    const firstRender = render(<App />);
+    await screen.findByPlaceholderText('Your Brewfather user ID');
+    fireEvent.click(screen.getByText('Label appearance and visibility'));
+    fireEvent.change(screen.getByLabelText('Title color'), {
+      target: { value: '#123456' },
+    });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show style' }));
+
+    expect(firstRender.container.querySelector('.label-beer-name')).toHaveTextContent('Golden Hour');
+    expect(firstRender.container.querySelector('.label-beer-style')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(window.localStorage.getItem('brewlabel-customization-v1')).toContain('#123456');
+    });
+    expect(window.localStorage.getItem('brewlabel-customization-v1')).not.toContain('Golden Hour');
+    firstRender.unmount();
+
+    render(<App />);
+    await screen.findByPlaceholderText('Your Brewfather user ID');
+    fireEvent.click(screen.getByText('Label appearance and visibility'));
+    expect(screen.getByLabelText('Title color')).toHaveValue('#123456');
+    expect(screen.getByRole('checkbox', { name: 'Show style' })).not.toBeChecked();
+    expect(screen.getByRole('heading', { name: 'Golden Hour' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('brewlabel-customization-v1')).not.toContain('apiKey');
   } finally {
     global.fetch = originalFetch;
   }
@@ -296,7 +342,7 @@ test('wraps and reduces the beer-name size for long names', async () => {
     });
 
   try {
-    render(<App />);
+      render(<App />);
     fireEvent.change(await screen.findByPlaceholderText('Your Brewfather user ID'), {
       target: { value: 'user-id' },
     });
@@ -434,17 +480,21 @@ test('shows OG and FG in the right panel when water chemistry is unavailable', a
 
 test('uses an uploaded image at the same size for preview and printed labels', async () => {
   const originalFetch = global.fetch;
-  const originalCreateObjectURL = URL.createObjectURL;
-  const originalRevokeObjectURL = URL.revokeObjectURL;
-  URL.createObjectURL = jest.fn().mockReturnValue('blob:custom-label-background');
-  URL.revokeObjectURL = jest.fn();
+  const originalFileReader = global.FileReader;
+  const fileReader = {
+    readAsDataURL: jest.fn(function readAsDataURL() {
+      this.result = 'data:image/png;base64,Y3VzdG9t';
+      this.onload();
+    }),
+  };
+  global.FileReader = jest.fn(() => fileReader);
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
     json: async () => ({ credentialsConfigured: false }),
   });
 
   try {
-    render(<App />);
+    const firstRender = render(<App />);
     const previewRegion = within(screen.getByRole('region', { name: 'Your label' }));
     expect(previewRegion.getByText(/2250 × 750 px for sharp printing/)).toBeInTheDocument();
     const uploadInput = await screen.findByLabelText('Upload background image');
@@ -454,11 +504,14 @@ test('uses an uploaded image at the same size for preview and printed labels', a
     fireEvent.change(uploadInput, {
       target: { files: [new File(['image'], 'custom.png', { type: 'image/png' })] },
     });
+    await waitFor(() => {
+      expect(previewRegion.getByRole('button', { name: 'Original background' })).toBeInTheDocument();
+    });
 
     fireEvent.click(previewRegion.getByRole('button', { name: 'Enlarge label preview' }));
     const enlargedPreview = screen.getByRole('dialog', { name: 'Enlarged label preview' });
     expect(enlargedPreview.querySelector('.label-artwork').style.backgroundImage)
-      .toContain('blob:custom-label-background');
+      .toContain('data:image/png;base64,Y3VzdG9t');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Enlarged label preview' })).not.toBeInTheDocument();
 
@@ -467,20 +520,25 @@ test('uses an uploaded image at the same size for preview and printed labels', a
       .querySelector('.label-artwork');
     const printedLabels = document.querySelectorAll('.print-sheet .label-artwork');
 
-    expect(preview.style.backgroundImage).toContain('blob:custom-label-background');
+    expect(preview.style.backgroundImage).toContain('data:image/png;base64,Y3VzdG9t');
     expect(printedLabels).toHaveLength(3);
     printedLabels.forEach((printedLabel) => {
-      expect(printedLabel.style.backgroundImage).toContain('blob:custom-label-background');
+      expect(printedLabel.style.backgroundImage).toContain('data:image/png;base64,Y3VzdG9t');
     });
+    expect(window.localStorage.getItem('brewlabel-customization-v1'))
+      .toContain('data:image/png;base64,Y3VzdG9t');
+
+    firstRender.unmount();
+    render(<App />);
+    const restoredPreview = screen
+      .getByRole('region', { name: 'Your label' })
+      .querySelector('.label-artwork');
+    expect(restoredPreview.style.backgroundImage).toContain('data:image/png;base64,Y3VzdG9t');
 
     fireEvent.click(screen.getByRole('button', { name: 'Original background' }));
-    expect(preview.style.backgroundImage).toBe('');
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:custom-label-background');
+    expect(restoredPreview.style.backgroundImage).toBe('');
   } finally {
     global.fetch = originalFetch;
-    if (originalCreateObjectURL) URL.createObjectURL = originalCreateObjectURL;
-    else delete URL.createObjectURL;
-    if (originalRevokeObjectURL) URL.revokeObjectURL = originalRevokeObjectURL;
-    else delete URL.revokeObjectURL;
+    global.FileReader = originalFileReader;
   }
 });

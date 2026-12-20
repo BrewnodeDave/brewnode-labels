@@ -7,7 +7,8 @@ A print-ready beer label maker that turns completed Brewfather batches into a cu
 - Connect to Brewfather with a read-only API key and fetch up to 50 completed batches, newest first.
 - Use batch-specific fermentable and hop quantities when Brewfather provides them.
 - Include the batch number in the batch picker when available.
-- Edit the beer name, style, ABV, and completion date; see every change in the live preview.
+- Restyle labels and choose which batch values are visible in the preview; design preferences are saved in the current browser.
+- Batch values are imported from Brewfather and remain read-only; their appearance and visibility can be customized.
 - Print over the supplied stitched-label image, with the original black lettering removed for live batch details.
 - Connecting to Brewfather and importing batches requires a Brewfather Premium account. You can still edit and print labels manually without connecting.
 
@@ -39,7 +40,7 @@ On Netlify, enter your Brewfather User ID and read-only API key in the app each 
 
 ## Connect Brewfather
 
-Connecting to Brewfather and importing batches requires a Brewfather Premium account. Without Premium, you can still use the label editor manually, but batch import will not work.
+Connecting to Brewfather and importing batches requires a Brewfather Premium account. Without Premium, you can still preview and print a label, but batch import will not work.
 
 1. In Brewfather, open **Settings → API keys** and create a key with the **Batches: Read** (`batches.read`) scope.
 2. Either enter your User ID and API key in Brewlabel, or copy `.env.example` to `.env` and add them there:
@@ -50,7 +51,7 @@ Connecting to Brewfather and importing batches requires a Brewfather Premium acc
    ```
 
    Restart the server after changing `.env`. When both values are present, the app connects and fetches batches automatically.
-3. Choose a completed batch. Its beer name, recipe style, ABV, and bottling date populate the label. All four fields can be edited without changing your Brewfather batch.
+3. Choose a completed batch. Its beer name, recipe style, ABV, and bottling date populate the label and cannot be edited in Brewlabel. Use **Label appearance and visibility** in the preview to restyle the label and choose which fields to show.
 
 The server reads `.env` locally and uses credentials only to request batches from `api.brewfather.app`; they are not sent to or bundled into the browser. The `.env` file is excluded from Git. Credentials entered in the form are sent to the local server for the request and are not persisted. Use an API key with read-only access.
 

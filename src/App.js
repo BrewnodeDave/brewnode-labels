@@ -29,6 +29,124 @@ const exampleLabel = {
   yeast: [],
 };
 
+const customizationStorageKey = 'brewlabel-customization-v1';
+const fontOptions = [
+  { label: 'Classic serif', value: "Georgia, 'Times New Roman', serif" },
+  { label: 'Clean sans serif', value: "Arial, Helvetica, sans-serif" },
+  { label: 'Rounded sans serif', value: "'Trebuchet MS', sans-serif" },
+  { label: 'Typewriter', value: "'Courier New', monospace" },
+];
+const defaultDesign = {
+  backgroundMode: 'original',
+  backgroundColor: '#f4d000',
+  titleColor: '#174319',
+  textColor: '#17140f',
+  panelColor: '#5c7a55',
+  panelTextColor: '#ffffff',
+  titleFont: fontOptions[0].value,
+  bodyFont: fontOptions[1].value,
+  titleSize: 100,
+  titleOffset: 0,
+  titleAlignment: 'center',
+  showName: true,
+  showStyle: true,
+  showIngredients: true,
+  showMalts: true,
+  showHops: true,
+  showWater: true,
+  showGravity: true,
+  showYeast: true,
+  showAbv: true,
+  showDate: true,
+};
+
+function isColor(value) {
+  return typeof value === 'string' && /^#[\da-f]{6}$/i.test(value);
+}
+
+function clampNumber(value, minimum, maximum, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(maximum, Math.max(minimum, number)) : fallback;
+}
+
+function getSavedCustomizations() {
+  const defaults = {
+    design: { ...defaultDesign },
+    backgroundImage: '',
+    selectedBatchId: '',
+    error: '',
+  };
+
+  try {
+    const savedValue = window.localStorage.getItem(customizationStorageKey);
+    if (!savedValue) return defaults;
+
+    const saved = JSON.parse(savedValue);
+    if (!saved || typeof saved !== 'object') throw new Error('Invalid saved customization.');
+
+    const savedDesign = saved.design && typeof saved.design === 'object' ? saved.design : {};
+    const design = {
+      ...defaultDesign,
+      ...savedDesign,
+      backgroundColor: isColor(savedDesign.backgroundColor)
+        ? savedDesign.backgroundColor
+        : defaultDesign.backgroundColor,
+      titleColor: isColor(savedDesign.titleColor) ? savedDesign.titleColor : defaultDesign.titleColor,
+      textColor: isColor(savedDesign.textColor) ? savedDesign.textColor : defaultDesign.textColor,
+      panelColor: isColor(savedDesign.panelColor) ? savedDesign.panelColor : defaultDesign.panelColor,
+      panelTextColor: isColor(savedDesign.panelTextColor)
+        ? savedDesign.panelTextColor
+        : defaultDesign.panelTextColor,
+      titleFont: fontOptions.some(({ value }) => value === savedDesign.titleFont)
+        ? savedDesign.titleFont
+        : defaultDesign.titleFont,
+      bodyFont: fontOptions.some(({ value }) => value === savedDesign.bodyFont)
+        ? savedDesign.bodyFont
+        : defaultDesign.bodyFont,
+      titleSize: clampNumber(savedDesign.titleSize, 60, 140, defaultDesign.titleSize),
+      titleOffset: clampNumber(savedDesign.titleOffset, -15, 15, defaultDesign.titleOffset),
+      titleAlignment: ['left', 'center', 'right'].includes(savedDesign.titleAlignment)
+        ? savedDesign.titleAlignment
+        : defaultDesign.titleAlignment,
+      backgroundMode: ['original', 'color', 'image'].includes(savedDesign.backgroundMode)
+        ? savedDesign.backgroundMode
+        : defaultDesign.backgroundMode,
+    };
+    Object.keys(defaultDesign).forEach((field) => {
+      if (field.startsWith('show') && typeof savedDesign[field] === 'boolean') {
+        design[field] = savedDesign[field];
+      }
+    });
+    if (typeof savedDesign.showIngredients === 'boolean') {
+      if (typeof savedDesign.showMalts !== 'boolean') {
+        design.showMalts = savedDesign.showIngredients;
+      }
+      if (typeof savedDesign.showHops !== 'boolean') {
+        design.showHops = savedDesign.showIngredients;
+      }
+    }
+
+    const backgroundImage =
+      typeof saved.backgroundImage === 'string' &&
+      /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+$/i.test(saved.backgroundImage)
+        ? saved.backgroundImage
+        : '';
+    if (design.backgroundMode === 'image' && !backgroundImage) design.backgroundMode = 'original';
+
+    return {
+      design,
+      backgroundImage,
+      selectedBatchId: typeof saved.selectedBatchId === 'string' ? saved.selectedBatchId : '',
+      error: '',
+    };
+  } catch {
+    return {
+      ...defaults,
+      error: 'Could not load saved label customizations from this browser.',
+    };
+  }
+}
+
 function toDateInputValue(value) {
   if (!value) return '';
 
@@ -313,15 +431,18 @@ function getBatchLabel(batch) {
   };
 }
 
-function LabelArtwork({ label, backgroundImage }) {
-  const hasIngredients = label.malts?.length > 0 || label.hops?.length > 0;
-  const hasGravity = Boolean(label.gravity?.og || label.gravity?.fg);
-  const hasYeast = label.yeast?.length > 0;
-  const hasPanels = hasIngredients || label.waterChemistry || hasGravity || hasYeast;
+function LabelArtwork({ label, backgroundImage, design }) {
+  const hasIngredients =
+    (design.showMalts && label.malts?.length > 0) ||
+    (design.showHops && label.hops?.length > 0);
+  const hasWater = design.showWater && label.waterChemistry;
+  const hasGravity = design.showGravity && Boolean(label.gravity?.og || label.gravity?.fg);
+  const hasYeast = design.showYeast && label.yeast?.length > 0;
+  const hasPanels = hasIngredients || hasWater || hasGravity || hasYeast;
   const waterPanelLabel = [
-    label.waterChemistry && 'Water chemistry',
-    hasGravity && (label.waterChemistry ? 'gravity' : 'Gravity'),
-    hasYeast && (label.waterChemistry || hasGravity ? 'yeast' : 'Yeast'),
+    hasWater && 'Water chemistry',
+    hasGravity && (hasWater ? 'gravity' : 'Gravity'),
+    hasYeast && (hasWater || hasGravity ? 'yeast' : 'Yeast'),
   ].filter(Boolean).join(' and ');
   const beerName = label.name || 'Your beer name';
   const beerNameLength = beerName.trim().length;
@@ -330,19 +451,53 @@ function LabelArtwork({ label, backgroundImage }) {
     : beerNameLength > 24
       ? ' label-beer-name-long'
       : '';
+  const titleScale = (design.titleSize / 100) *
+    (beerNameLength > 38 ? (hasPanels ? 0.62 : 0.45) : beerNameLength > 24 ? 0.8 : 1);
+  const centeredTitle = design.titleAlignment === 'center';
+  const titleStyle = {
+    color: design.titleColor,
+    fontFamily: design.titleFont,
+    fontSize: `clamp(${(hasPanels ? 16 : 20) * titleScale}px, ${(hasPanels ? 5.2 : 7.2) * titleScale}cqw, ${(hasPanels ? 34 : 46) * titleScale}px)`,
+    top: `${(hasPanels ? 51 : 61) + design.titleOffset}%`,
+    left: centeredTitle ? '50%' : design.titleAlignment === 'left' ? (hasPanels ? '27%' : '4%') : 'auto',
+    right: design.titleAlignment === 'right' ? (hasPanels ? '27%' : '4%') : 'auto',
+    textAlign: design.titleAlignment,
+    transform: centeredTitle ? 'translate(-50%, -50%) scaleX(0.62)' : 'translateY(-50%)',
+    width: centeredTitle ? (hasPanels ? '46%' : '82%') : (hasPanels ? '46%' : '92%'),
+    maxWidth: centeredTitle ? (hasPanels ? '46%' : '82%') : (hasPanels ? '46%' : '92%'),
+  };
+  const artworkStyle = {
+    backgroundColor: design.backgroundColor,
+    backgroundImage: design.backgroundMode === 'color'
+      ? 'none'
+      : design.backgroundMode === 'image' && backgroundImage
+        ? `url("${backgroundImage}")`
+        : undefined,
+    '--label-title-color': design.titleColor,
+    '--label-text-color': design.textColor,
+    '--label-panel-color': design.panelColor,
+    '--label-panel-text-color': design.panelTextColor,
+    '--label-body-font': design.bodyFont,
+  };
 
   return (
     <div
       className={`label-artwork${hasPanels ? ' label-artwork-with-panels' : ''}`}
       aria-label="Live beer label preview"
-      style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined}
+      style={artworkStyle}
     >
-      <div className="label-inner">
-        <h3 className={`label-beer-name${beerNameLengthClass}`}>{beerName}</h3>
-        {label.style?.trim() && <p className="label-beer-style">{label.style}</p>}
+      <div className="label-inner" style={{ fontFamily: design.bodyFont, color: design.textColor }}>
+        {design.showName && (
+          <h3 className={`label-beer-name${beerNameLengthClass}`} style={titleStyle}>
+            {beerName}
+          </h3>
+        )}
+        {design.showStyle && label.style?.trim() && (
+          <p className="label-beer-style">{label.style}</p>
+        )}
         {hasIngredients && (
           <aside className="label-ingredients" aria-label="Recipe ingredients">
-            {label.malts?.length > 0 && (
+            {design.showMalts && label.malts?.length > 0 && (
               <div className="label-ingredient-group">
                 <strong>MALTS</strong>
                 <ul>
@@ -350,7 +505,7 @@ function LabelArtwork({ label, backgroundImage }) {
                 </ul>
               </div>
             )}
-            {label.hops?.length > 0 && (
+            {design.showHops && label.hops?.length > 0 && (
               <div className="label-ingredient-group">
                 <strong>HOPS</strong>
                 <ul>
@@ -360,18 +515,18 @@ function LabelArtwork({ label, backgroundImage }) {
             )}
           </aside>
         )}
-        {(label.waterChemistry || hasGravity || hasYeast) && (
+        {(hasWater || hasGravity || hasYeast) && (
           <aside
             className="label-water-panel"
             aria-label={waterPanelLabel}
           >
             <strong className="label-water-heading">
-              {label.waterChemistry ? 'WATER PROFILE' : hasGravity ? 'GRAVITY' : 'YEAST'}
+              {hasWater ? 'WATER PROFILE' : hasGravity ? 'GRAVITY' : 'YEAST'}
             </strong>
-            {label.waterChemistry?.name && (
+            {hasWater && label.waterChemistry?.name && (
               <span className="label-water-name">{label.waterChemistry.name}</span>
             )}
-            {label.waterChemistry?.ions.length > 0 && (
+            {hasWater && label.waterChemistry?.ions.length > 0 && (
               <div className="label-water-ions">
                 {label.waterChemistry.ions.map(({ symbol, value }) => (
                   <div key={symbol}><span>{symbol}</span><strong>{value}</strong></div>
@@ -379,7 +534,7 @@ function LabelArtwork({ label, backgroundImage }) {
                 <span className="label-water-unit">ppm</span>
               </div>
             )}
-            {label.waterChemistry?.mashPh && (
+            {hasWater && label.waterChemistry?.mashPh && (
               <span className="label-water-ph">MASH pH {label.waterChemistry.mashPh}</span>
             )}
             {hasYeast && (
@@ -400,29 +555,44 @@ function LabelArtwork({ label, backgroundImage }) {
             )}
           </aside>
         )}
-        <div className="label-specs">
-          <div className="label-abv">
-            <span>ABV</span>
-            <strong>{label.abv !== '' ? `${Number(label.abv).toFixed(1)}%` : '—'}</strong>
+        {(design.showAbv || design.showDate) && (
+          <div className="label-specs">
+            {design.showAbv && (
+              <div className="label-abv">
+                <span>ABV</span>
+                <strong>
+                  {label.abv !== '' && Number.isFinite(Number(label.abv))
+                    ? `${Number(label.abv).toFixed(1)}%`
+                    : '—'}
+                </strong>
+              </div>
+            )}
+            {design.showAbv && design.showDate && <div className="spec-separator" aria-hidden="true" />}
+            {design.showDate && (
+              <div className="label-date">
+                <strong>{prettyDate(label.completedDate)}</strong>
+              </div>
+            )}
           </div>
-          <div className="spec-separator" aria-hidden="true" />
-          <div className="label-date">
-            <strong>{prettyDate(label.completedDate)}</strong>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
 }
 
 function App() {
+  const savedCustomizationRef = useRef(null);
+  if (!savedCustomizationRef.current) savedCustomizationRef.current = getSavedCustomizations();
+  const initialCustomization = savedCustomizationRef.current;
   const [credentials, setCredentials] = useState({ userId: '', apiKey: '' });
   const [showApiKey, setShowApiKey] = useState(false);
   const [batches, setBatches] = useState([]);
-  const [selectedBatchId, setSelectedBatchId] = useState('');
+  const [selectedBatchId, setSelectedBatchId] = useState(initialCustomization.selectedBatchId);
   const [label, setLabel] = useState(exampleLabel);
-  const [backgroundImage, setBackgroundImage] = useState('');
+  const [design, setDesign] = useState(initialCustomization.design);
+  const [backgroundImage, setBackgroundImage] = useState(initialCustomization.backgroundImage);
   const [backgroundError, setBackgroundError] = useState('');
+  const [persistenceError, setPersistenceError] = useState(initialCustomization.error);
   const [isLabelEnlarged, setIsLabelEnlarged] = useState(false);
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -434,6 +604,20 @@ function App() {
   const labelZoomTriggerRef = useRef(null);
   const labelLightboxCloseRef = useRef(null);
 
+  useEffect(() => {
+    const savedCustomization = { design, backgroundImage, selectedBatchId };
+    savedCustomizationRef.current = savedCustomization;
+
+    try {
+      window.localStorage.setItem(customizationStorageKey, JSON.stringify(savedCustomization));
+      setPersistenceError('');
+    } catch {
+      setPersistenceError(
+        'Customizations are active for this session, but could not be saved in this browser.',
+      );
+    }
+  }, [design, backgroundImage, selectedBatchId]);
+
   const selectedBatch = useMemo(
     () => batches.find((batch) => batch._id === selectedBatchId),
     [batches, selectedBatchId],
@@ -443,10 +627,14 @@ function App() {
     setCredentials((current) => ({ ...current, [field]: event.target.value }));
   };
 
-  useEffect(() => {
-    if (!backgroundImage) return undefined;
-    return () => URL.revokeObjectURL(backgroundImage);
-  }, [backgroundImage]);
+  const updateDesignField = (field) => (event) => {
+    const value = event.target.type === 'checkbox'
+      ? event.target.checked
+      : event.target.type === 'range'
+        ? Number(event.target.value)
+        : event.target.value;
+    setDesign((current) => ({ ...current, [field]: value }));
+  };
 
   useEffect(() => {
     if (!isLabelEnlarged) return undefined;
@@ -482,11 +670,34 @@ function App() {
       return;
     }
 
+    if (file.size > 2 * 1024 * 1024) {
+      setBackgroundError('Choose an image smaller than 2 MB to save it in this browser.');
+      return;
+    }
+
     setBackgroundError('');
-    setBackgroundImage(URL.createObjectURL(file));
+    const reader = new FileReader();
+    reader.onerror = () => setBackgroundError('Could not read the selected background image.');
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setBackgroundError('Could not read the selected background image.');
+        return;
+      }
+      setBackgroundImage(reader.result);
+      setDesign((current) => ({ ...current, backgroundMode: 'image' }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const resetBackgroundImage = () => {
+    setBackgroundImage('');
+    setBackgroundError('');
+    setDesign((current) => ({ ...current, backgroundMode: 'original' }));
+    if (backgroundInputRef.current) backgroundInputRef.current.value = '';
+  };
+
+  const resetDesign = () => {
+    setDesign({ ...defaultDesign });
     setBackgroundImage('');
     setBackgroundError('');
     if (backgroundInputRef.current) backgroundInputRef.current.value = '';
@@ -520,8 +731,12 @@ function App() {
       setUsingEnvironmentCredentials(fromEnvironment);
 
       if (completedBatches.length) {
-        setSelectedBatchId(completedBatches[0]._id);
-        setLabel(getBatchLabel(completedBatches[0]));
+        const savedBatch = completedBatches.find(
+          (batch) => batch._id === savedCustomizationRef.current.selectedBatchId,
+        );
+        const batch = savedBatch || completedBatches[0];
+        setSelectedBatchId(batch._id);
+        setLabel(getBatchLabel(batch));
         setConnectionMessage(
           `${completedBatches.length} completed ${completedBatches.length === 1 ? 'batch' : 'batches'} ready. Select one to fill in its label details.`,
         );
@@ -823,12 +1038,15 @@ function App() {
                   </button>
                 </div>
                 <p className="background-upload-help">
-                  Best fit: 3:1 landscape (2250 × 750 px for sharp printing). Images are stretched to fill.
+                  Best fit: 3:1 landscape (2250 × 750 px for sharp printing). Images up to 2 MB save in this browser.
                 </p>
                 {backgroundError && (
                   <p className="form-message form-error background-upload-error" role="alert">
                     {backgroundError}
                   </p>
+                )}
+                {persistenceError && (
+                  <p className="form-message form-error" role="alert">{persistenceError}</p>
                 )}
               </div>
 
@@ -841,13 +1059,175 @@ function App() {
                   title="Click to enlarge the label"
                   onClick={() => setIsLabelEnlarged(true)}
                 >
-                  <LabelArtwork label={label} backgroundImage={backgroundImage} />
+                  <LabelArtwork label={label} backgroundImage={backgroundImage} design={design} />
                 </button>
                 <div className="stage-caption">
                   <span><span className="caption-dot" /> PREVIEW UPDATES WITH YOUR BATCH</span>
                   <span>READY TO PRINT <Printer size={12} /></span>
                 </div>
               </div>
+              <details className="appearance-settings">
+                <summary>Label appearance and visibility</summary>
+                <div className="appearance-settings-content">
+                  <div className="appearance-settings-heading">
+                    <p>Batch values stay read-only. Adjust how they appear on the label.</p>
+                    <button className="button button-quiet" type="button" onClick={resetDesign}>
+                      Reset appearance
+                    </button>
+                  </div>
+                  <fieldset className="appearance-group">
+                    <legend>Style</legend>
+                    <div className="appearance-grid">
+                      <label className="appearance-field">
+                        <span>Background</span>
+                        <select
+                          aria-label="Background style"
+                          value={design.backgroundMode}
+                          onChange={updateDesignField('backgroundMode')}
+                        >
+                          <option value="original">Original label</option>
+                          <option value="color">Solid color</option>
+                          <option value="image" disabled={!backgroundImage}>Uploaded image</option>
+                        </select>
+                      </label>
+                      <label className="appearance-field">
+                        <span>Background color</span>
+                        <input
+                          aria-label="Background color"
+                          type="color"
+                          value={design.backgroundColor}
+                          disabled={design.backgroundMode !== 'color'}
+                          onChange={updateDesignField('backgroundColor')}
+                        />
+                      </label>
+                      <label className="appearance-field">
+                        <span>Title color</span>
+                        <input
+                          aria-label="Title color"
+                          type="color"
+                          value={design.titleColor}
+                          onChange={updateDesignField('titleColor')}
+                        />
+                      </label>
+                      <label className="appearance-field">
+                        <span>Text color</span>
+                        <input
+                          aria-label="Text color"
+                          type="color"
+                          value={design.textColor}
+                          onChange={updateDesignField('textColor')}
+                        />
+                      </label>
+                      <label className="appearance-field">
+                        <span>Panel color</span>
+                        <input
+                          aria-label="Panel color"
+                          type="color"
+                          value={design.panelColor}
+                          onChange={updateDesignField('panelColor')}
+                        />
+                      </label>
+                      <label className="appearance-field">
+                        <span>Panel text color</span>
+                        <input
+                          aria-label="Panel text color"
+                          type="color"
+                          value={design.panelTextColor}
+                          onChange={updateDesignField('panelTextColor')}
+                        />
+                      </label>
+                      <label className="appearance-field">
+                        <span>Heading font</span>
+                        <select
+                          aria-label="Heading font"
+                          value={design.titleFont}
+                          onChange={updateDesignField('titleFont')}
+                        >
+                          {fontOptions.map(({ label: fontLabel, value }) => (
+                            <option key={value} value={value}>{fontLabel}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="appearance-field">
+                        <span>Body font</span>
+                        <select
+                          aria-label="Body font"
+                          value={design.bodyFont}
+                          onChange={updateDesignField('bodyFont')}
+                        >
+                          {fontOptions.map(({ label: fontLabel, value }) => (
+                            <option key={value} value={value}>{fontLabel}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="appearance-field appearance-field-range">
+                        <span>Heading size ({design.titleSize}%)</span>
+                        <input
+                          aria-label="Heading size"
+                          type="range"
+                          min="60"
+                          max="140"
+                          step="5"
+                          value={design.titleSize}
+                          onChange={updateDesignField('titleSize')}
+                        />
+                      </label>
+                      <label className="appearance-field appearance-field-range">
+                        <span>Heading vertical position ({design.titleOffset}%)</span>
+                        <input
+                          aria-label="Heading vertical position"
+                          type="range"
+                          min="-15"
+                          max="15"
+                          step="1"
+                          value={design.titleOffset}
+                          onChange={updateDesignField('titleOffset')}
+                        />
+                      </label>
+                      <label className="appearance-field">
+                        <span>Heading alignment</span>
+                        <select
+                          aria-label="Heading alignment"
+                          value={design.titleAlignment}
+                          onChange={updateDesignField('titleAlignment')}
+                        >
+                          <option value="left">Left</option>
+                          <option value="center">Center</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </label>
+                    </div>
+                  </fieldset>
+                  <fieldset className="appearance-group">
+                    <legend>Show on label</legend>
+                    <div className="appearance-toggles">
+                      {[
+                        ['showName', 'Show beer name'],
+                        ['showStyle', 'Show style'],
+                        ['showMalts', 'Show malts'],
+                        ['showHops', 'Show hops'],
+                        ['showWater', 'Show water profile'],
+                        ['showGravity', 'Show gravity'],
+                        ['showYeast', 'Show yeast'],
+                        ['showAbv', 'Show ABV'],
+                        ['showDate', 'Show completion date'],
+                      ].map(([field, text]) => (
+                        <label className="appearance-toggle" key={field}>
+                          <input
+                            type="checkbox"
+                            checked={design[field]}
+                            onChange={updateDesignField(field)}
+                          />
+                          <span>{text}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <p className="appearance-settings-note">
+                    Appearance and visibility settings save in this browser. Brewfather credentials are never saved here.
+                  </p>
+                </div>
+              </details>
             </section>
           </div>
 
@@ -883,13 +1263,13 @@ function App() {
             <X size={20} />
           </button>
           <div className="label-lightbox-artwork">
-            <LabelArtwork label={label} backgroundImage={backgroundImage} />
+            <LabelArtwork label={label} backgroundImage={backgroundImage} design={design} />
           </div>
         </div>
       )}
       <div className="print-sheet" aria-hidden="true">
         {Array.from({ length: 3 }, (_, index) => (
-          <LabelArtwork key={index} label={label} backgroundImage={backgroundImage} />
+          <LabelArtwork key={index} label={label} backgroundImage={backgroundImage} design={design} />
         ))}
       </div>
     </div>

@@ -573,6 +573,133 @@
   padding: 0 3px;
 }
 
+.appearance-settings {
+  border-top: 1px solid #ecebe3;
+  margin-top: 17px;
+  padding-top: 12px;
+}
+
+.appearance-settings > summary {
+  color: #45483e;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.appearance-settings > summary:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--brand-green);
+  outline-offset: 3px;
+}
+
+.appearance-settings-content {
+  padding-top: 12px;
+}
+
+.appearance-settings-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.appearance-settings-heading p,
+.appearance-settings-note {
+  color: #85877c;
+  font-size: 9px;
+  margin: 0;
+}
+
+.appearance-group {
+  border: 1px solid #ecebe3;
+  border-radius: 5px;
+  margin: 0 0 12px;
+  min-width: 0;
+  padding: 11px;
+}
+
+.appearance-group legend {
+  color: #45483e;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 5px;
+}
+
+.appearance-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.appearance-field {
+  color: #616459;
+  display: flex;
+  flex-direction: column;
+  font-size: 9px;
+  font-weight: 630;
+  gap: 5px;
+  min-width: 0;
+}
+
+.appearance-field input:not([type='checkbox']),
+.appearance-field select {
+  background: #fdfcf9;
+  border: 1px solid #e8e7df;
+  border-radius: 4px;
+  color: #35382e;
+  font-family: var(--font-body);
+  font-size: 11px;
+  min-height: 34px;
+  padding: 7px 9px;
+  width: 100%;
+}
+
+.appearance-field input[type='color'] {
+  cursor: pointer;
+  padding: 3px;
+}
+
+.appearance-field input[type='range'] {
+  accent-color: var(--brand-green);
+  min-height: 34px;
+  width: 100%;
+}
+
+.appearance-field input:focus,
+.appearance-field select:focus {
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 2px rgba(23, 131, 46, 0.12);
+  outline: none;
+}
+
+.appearance-field input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.appearance-field-range {
+  grid-column: span 2;
+}
+
+.appearance-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.appearance-toggle {
+  align-items: center;
+  color: #55594f;
+  display: inline-flex;
+  font-size: 10px;
+  gap: 6px;
+}
+
+.appearance-toggle input {
+  accent-color: var(--brand-green);
+  margin: 0;
+}
+
 .label-stage {
   background:
     radial-gradient(ellipse at 50% 43%, rgba(255, 246, 189, 0.75) 0%, rgba(255, 246, 189, 0) 69%),
@@ -650,7 +777,7 @@
 }
 
 .label-beer-name {
-  color: #174319;
+  color: var(--label-title-color, #174319);
   font-family: var(--font-display), Georgia, 'Times New Roman', serif;
   font-size: clamp(20px, 7.2cqw, 46px);
   font-style: italic;
@@ -693,8 +820,8 @@
 }
 
 .label-beer-style {
-  color: #282216;
-  font-family: var(--font-display), Georgia, serif;
+  color: var(--label-text-color, #282216);
+  font-family: var(--label-body-font, var(--font-display)), Georgia, serif;
   font-size: clamp(7px, 2cqw, 13px);
   font-style: italic;
   line-height: 1.1;
@@ -715,10 +842,10 @@
 }
 
 .label-ingredients {
-  background: rgba(92, 122, 85, 0.98);
+  background: var(--label-panel-color, #5c7a55);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-sizing: border-box;
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   height: 76%;
   left: 2%;
   overflow: hidden;
@@ -734,7 +861,7 @@
 }
 
 .label-ingredient-group > strong {
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   display: block;
   font-size: clamp(6px, 1.05cqw, 8px);
   font-weight: 800;
@@ -750,7 +877,7 @@
 }
 
 .label-ingredient-group li {
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   font-size: clamp(5px, 0.95cqw, 7px);
   font-weight: 600;
   line-height: 1.12;
@@ -758,10 +885,10 @@
 }
 
 .label-water-panel {
-  background: rgba(92, 122, 85, 0.98);
+  background: var(--label-panel-color, #5c7a55);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-sizing: border-box;
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   height: 76%;
   overflow: hidden;
   padding: 2% 1.5%;
@@ -773,7 +900,7 @@
 }
 
 .label-water-heading {
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   display: block;
   font-size: clamp(6px, 1.05cqw, 8px);
   font-weight: 800;
@@ -782,7 +909,7 @@
 }
 
 .label-water-name {
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   display: block;
   font-size: clamp(5px, 0.95cqw, 7px);
   font-weight: 650;
@@ -802,7 +929,7 @@
 
 .label-water-ions > div {
   align-items: baseline;
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   display: flex;
   font-size: clamp(5px, 0.9cqw, 7px);
   font-weight: 600;
@@ -816,7 +943,7 @@
 
 .label-water-unit,
 .label-water-ph {
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   display: block;
   font-size: clamp(5px, 0.85cqw, 6px);
   font-weight: 700;
@@ -827,7 +954,7 @@
 }
 
 .label-water-yeast {
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   font-size: clamp(5px, 0.9cqw, 7px);
   font-weight: 650;
   line-height: 1.12;
@@ -860,7 +987,7 @@
 
 .label-water-gravity > div {
   align-items: baseline;
-  color: #fff;
+  color: var(--label-panel-text-color, #fff);
   display: flex;
   font-size: clamp(5px, 0.9cqw, 7px);
   font-weight: 600;
@@ -903,14 +1030,14 @@
 }
 
 .label-abv > span {
-  color: #252116;
+  color: var(--label-text-color, #252116);
   font-size: clamp(7px, 1.8cqw, 12px);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
 
 .label-abv > strong {
-  color: #17140f;
+  color: var(--label-text-color, #17140f);
   font-family: 'Arial Narrow', 'Roboto Condensed', sans-serif;
   font-size: clamp(10px, 2.5cqw, 16px);
   font-weight: 900;
@@ -925,7 +1052,7 @@
 }
 
 .label-date {
-  color: #252116;
+  color: var(--label-text-color, #252116);
   display: flex;
   flex-direction: row;
   font-size: clamp(6px, 1.5cqw, 10px);
@@ -1029,6 +1156,10 @@
     padding: 19px 15px 13px;
   }
 
+  .appearance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .label-stage {
     padding-left: 10px;
     padding-right: 10px;
@@ -1114,6 +1245,20 @@
 
   .preview-panel {
     padding: 18px 16px 15px;
+  }
+
+  .appearance-settings-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .appearance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .appearance-field-range {
+    grid-column: auto;
   }
 
   .label-stage {
