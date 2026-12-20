@@ -68,12 +68,19 @@ function prettyDate(value) {
 function getBatchName(batch) {
   const batchName = typeof batch.name === 'string' ? batch.name.trim() : '';
   const recipeName = typeof batch.recipe?.name === 'string' ? batch.recipe.name.trim() : '';
+  const name = !batchName || /^batch(?:\s*#?\s*\d+)?$/i.test(batchName)
+    ? recipeName || batchName
+    : batchName;
+  const batchNumber =
+    typeof batch.batchNo === 'number' && Number.isFinite(batch.batchNo)
+      ? String(batch.batchNo)
+      : typeof batch.batchNo === 'string'
+        ? batch.batchNo.trim()
+        : '';
 
-  if (!batchName || /^batch(?:\s*#?\s*\d+)?$/i.test(batchName)) {
-    return recipeName || batchName;
-  }
-
-  return batchName;
+  if (!batchNumber || !name) return name;
+  const suffix = ` (#${batchNumber})`;
+  return name.endsWith(suffix) ? name : `${name}${suffix}`;
 }
 
 function getFirstIngredientList(...sources) {

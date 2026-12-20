@@ -167,6 +167,7 @@ test('prefers explicit recipe additions over legacy ingredient amounts', async (
         batches: [{
           _id: 'west-fife-ipa',
           name: 'West Fife IPA',
+          batchNo: 109,
           status: 'Completed',
           recipe: {
             ingredients: {
@@ -202,7 +203,8 @@ test('prefers explicit recipe additions over legacy ingredient amounts', async (
     fireEvent.click(screen.getByRole('button', { name: /connect/i }));
 
     const preview = within(screen.getByRole('region', { name: 'Your label' }));
-    expect(await preview.findByRole('heading', { name: 'West Fife IPA' })).toBeInTheDocument();
+    expect(await preview.findByRole('heading', { name: 'West Fife IPA (#109)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'West Fife IPA (#109)' })).toBeInTheDocument();
     expect(preview.getByText('Pale Ale Golden Promise 5.65 kg')).toBeInTheDocument();
     expect(preview.queryByText('Pale Ale Golden Promise 5.31 kg')).not.toBeInTheDocument();
     expect(preview.getByText('Centennial 50 g')).toBeInTheDocument();
