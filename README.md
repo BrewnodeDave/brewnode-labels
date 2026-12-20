@@ -6,7 +6,7 @@ A print-ready beer label maker that turns completed Brewfather batches into a cu
 
 - Connect to Brewfather with a read-only API key and fetch up to 50 completed batches, newest first.
 - Use batch-specific fermentable and hop quantities when Brewfather provides them.
-- Include the batch number in the displayed brew name when available.
+- Include the batch number in the batch picker when available.
 - Edit the beer name, style, ABV, and completion date; see every change in the live preview.
 - Print over the supplied stitched-label image, with the original black lettering removed for live batch details.
 - Connecting to Brewfather and importing batches requires a Brewfather Premium account. You can still edit and print labels manually without connecting.

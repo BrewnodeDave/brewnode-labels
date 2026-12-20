@@ -68,9 +68,13 @@ function prettyDate(value) {
 function getBatchName(batch) {
   const batchName = typeof batch.name === 'string' ? batch.name.trim() : '';
   const recipeName = typeof batch.recipe?.name === 'string' ? batch.recipe.name.trim() : '';
-  const name = !batchName || /^batch(?:\s*#?\s*\d+)?$/i.test(batchName)
+  return !batchName || /^batch(?:\s*#?\s*\d+)?$/i.test(batchName)
     ? recipeName || batchName
     : batchName;
+}
+
+function getBatchOptionName(batch) {
+  const name = getBatchName(batch);
   const batchNumber =
     typeof batch.batchNo === 'number' && Number.isFinite(batch.batchNo)
       ? String(batch.batchNo)
@@ -681,7 +685,7 @@ function App() {
                         >
                           {batches.map((batch) => (
                             <option key={batch._id} value={batch._id}>
-                              {getBatchName(batch) || 'Untitled batch'}
+                              {getBatchOptionName(batch) || 'Untitled batch'}
                             </option>
                           ))}
                         </select>
